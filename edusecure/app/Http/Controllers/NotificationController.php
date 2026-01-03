@@ -77,7 +77,7 @@ class NotificationController extends Controller
     /**
      * Delete a notification.
      */
-    public function destroy(string $id):JsonResponse
+    public function destroy(string $id): JsonResponse
     {
         /** @var \App\Models\User $user */
         $user = Auth::user();
@@ -89,5 +89,62 @@ class NotificationController extends Controller
         $notification->delete();
 
         return response()->json(['success' => true]);
+    }
+
+    /**
+     * Delete all notifications.
+     */
+    public function supprimerToutes(): RedirectResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $user->notifications()->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Toutes les notifications ont été supprimées.');
+    }
+
+    /**
+     * Get unread notifications count (for AJAX).
+     */
+    public function count(): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        return response()->json([
+            'count' => $user->unreadNotifications()->count(),
+        ]);
+    }
+
+    /**
+     * Get latest notifications (for dropdown/widget).
+     */
+    public function latest(): JsonResponse
+    {
+        /** @var \App\Models\User $user */
+        $user = Auth::user();
+
+        $notifications = $user
+            ->notifications()
+            ->latest()
+            ->limit(5)
+            ->get()
+            ->map(function ($notification) {
+                return [
+                    'id' => $notification->id,
+                    'type' => class_basename($notification->type),
+                    'data' => $notification->data,
+                    'read' => $notification->read_at !== null,
+                    'created_at' => $notification->created_at->diffForHumans(),
+                ];
+            });
+
+        return response()->json([
+            'notifications' => $notifications,
+            'unread_count' => $user->unreadNotifications()->count(),
+        ]);
     }
 }

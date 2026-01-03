@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('chemin');
             $table->json('parametres')->nullable(); // Filtres appliqués
             $table->integer('taille')->nullable(); // en bytes
-            $table->integer('nb_telechargementsƒ')->default(0);
+            $table->integer('nb_telechargements')->default(0);
             $table->timestamp('expire_at')->nullable();
             $table->timestamps();
         });

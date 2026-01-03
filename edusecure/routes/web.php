@@ -17,6 +17,7 @@ use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\ParametreController;
+use App\Http\Controllers\RapportController;
 
 /*
 |--------------------------------------------------------------------------
@@ -76,6 +77,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('{utilisateur}/activer', [UtilisateurController::class, 'activer'])->name('activer');
         Route::post('{utilisateur}/desactiver', [UtilisateurController::class, 'desactiver'])->name('desactiver');
         Route::post('import', [UtilisateurController::class, 'import'])->name('import');
+        Route::get('export', [UtilisateurController::class, 'export'])->name('export');
+        Route::post('{utilisateur}/reset-password', [UtilisateurController::class, 'resetPassword'])->name('reset-password');
     });
     
     // ========================================
@@ -127,16 +130,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ========================================
     
     Route::prefix('validation')->name('validation.')->group(function () {
-        Route::get('/', [ValidationController:: class, 'index'])->name('index');
-        Route::get('/{feuilleNote}', [ValidationController::class, 'show'])->name('show');
-        Route::post('/{feuilleNote}/valider', [ValidationController::class, 'valider'])->name('valider');
-        Route::post('/{feuilleNote}/rejeter', [ValidationController::class, 'rejeter'])->name('rejeter');
-        Route::post('/valider-selection', [ValidationController:: class, 'validerSelection'])->name('valider-selection');
+        Route::get('/', [ValidationController::class, 'index'])->name('index');
+        Route::get('/statistiques', [ValidationController::class, 'statistiques'])->name('statistiques');
+        Route::post('/valider-selection', [ValidationController::class, 'validerSelection'])->name('valider-selection');
         Route::post('/rejeter-selection', [ValidationController::class, 'rejeterSelection'])->name('rejeter-selection');
         Route::put('/notes/{note}', [ValidationController::class, 'updateNote'])->name('update-note');
         
-        // Nouvelles routes
-        Route::get('/statistiques', [ValidationController::class, 'statistiques'])->name('statistiques');
+        // Routes avec paramètre (doivent être après les routes statiques)
+        Route::get('/{feuilleNote}', [ValidationController::class, 'show'])->name('show');
+        Route::post('/{feuilleNote}/valider', [ValidationController::class, 'valider'])->name('valider');
+        Route::post('/{feuilleNote}/rejeter', [ValidationController::class, 'rejeter'])->name('rejeter');
         Route::post('/{feuilleNote}/commentaire', [ValidationController::class, 'ajouterCommentaire'])->name('commentaire');
     });
     
@@ -219,6 +222,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
         Route::post('/logs/clear', [ParametreController::class, 'clearLogs'])->name('clear-logs');
         Route::get('/backup', [ParametreController::class, 'backup'])->name('backup');
         Route::post('/backup/create', [ParametreController::class, 'createBackup'])->name('create-backup');
+        Route::get('/backup/download/{filename}', [ParametreController::class, 'downloadBackup'])->name('download-backup');
+        Route::delete('/backup/{filename}', [ParametreController::class, 'deleteBackup'])->name('delete-backup');
     });
     
     // ========================================
@@ -226,10 +231,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // ========================================
     
     Route::prefix('rapports')->name('rapports.')->middleware('permission:generer_rapports')->group(function () {
-        Route::get('/', function () { return view('rapports. index'); })->name('index');
-        Route::get('/moyennes', function () { return view('rapports.moyennes'); })->name('moyennes');
-        Route::get('/reussite', function () { return view('rapports.reussite'); })->name('reussite');
-        Route::get('/comparaison', function () { return view('rapports.comparaison'); })->name('comparaison');
+        Route::get('/', [RapportController::class, 'index'])->name('index');
+        Route::get('/moyennes', [RapportController::class, 'moyennes'])->name('moyennes');
+        Route::get('/reussite', [RapportController::class, 'reussite'])->name('reussite');
+        Route::get('/comparaison', [RapportController::class, 'comparaison'])->name('comparaison');
     });
     
     // ========================================
@@ -240,6 +245,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         // Recherche autocomplete
         Route::get('/etudiants/search', [EtudiantController::class, 'search'])->name('etudiants.search');
         Route::get('/modules/search', [ModuleController::class, 'search'])->name('modules.search');
+        Route::get('/utilisateurs/search', [UtilisateurController::class, 'search'])->name('utilisateurs.search');
         
         // Stats en temps réel
         Route::get('/stats/dashboard', [DashboardController::class, 'stats'])->name('stats.dashboard');
@@ -247,6 +253,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
         
         // Notifications temps réel
         Route::get('/notifications/count', [NotificationController::class, 'count'])->name('notifications.count');
+        Route::get('/notifications/latest', [NotificationController::class, 'latest'])->name('notifications.latest');
     });
 });
 

@@ -77,9 +77,19 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(HistoriqueValidation::class);
     }
 
+    public function historiqueValidations(): HasMany
+    {
+        return $this->hasMany(HistoriqueValidation::class, 'validateur_id');
+    }
+
     public function feuillesNotesValidees(): HasMany
     {
         return $this->hasMany(FeuilleNote::class, 'validateur_id');
+    }
+
+    public function feuillesNotesCreees(): HasMany
+    {
+        return $this->hasMany(FeuilleNote::class, 'cree_par');
     }
 
     // Scopes

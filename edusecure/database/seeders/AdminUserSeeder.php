@@ -56,10 +56,10 @@ class AdminUserSeeder extends Seeder
 
         // Enseignants
         $enseignants = [
-            ['name' => 'Pr.  Mansouri Ahmed', 'email' => 'mansouri@edusecure.com'],
-            ['name' => 'Dr. Sarah Martin', 'email' => 's.martin@edusecure. com'],
+            ['name' => 'Pr. Mansouri Ahmed', 'email' => 'mansouri@edusecure.com'],
+            ['name' => 'Dr. Sarah Martin', 'email' => 's.martin@edusecure.com'],
             ['name' => 'Pr. Karim El Amrani', 'email' => 'k.amrani@edusecure.com'],
-            ['name' => 'Dr.  Fatima Zahra', 'email' => 'f.zahra@edusecure.com'],
+            ['name' => 'Dr. Fatima Zahra', 'email' => 'f.zahra@edusecure.com'],
             ['name' => 'Pr. Hassan Idrissi', 'email' => 'h.idrissi@edusecure.com'],
         ];
 
