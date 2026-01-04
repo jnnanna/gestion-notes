@@ -48,12 +48,12 @@ class EtudiantController extends Controller
         $niveaux = Etudiant::select('niveau')->distinct()->pluck('niveau');
 
         // Statistiques
-        $anneeActuelle = \App\Models\AnneeAcademique::where('est_courante', true)->first();
-        $moyenneGenerale = Note::avg('valeur');
+        $anneeActuelle = \App\Models\AnneeAcademique::where('actif', true)->orderByDesc('date_debut')->first();
+        $moyenneGenerale = Note::whereNotNull('moyenne')->avg('moyenne');
         
         $stats = [
             'total' => Etudiant::count(),
-            'actifs' => Etudiant::where('statut', 'actif')->count(),
+            'actifs' => Etudiant::where('actif', true)->count(),
             'nouveaux' => $anneeActuelle 
                 ? Etudiant::whereYear('created_at', $anneeActuelle->date_debut?->year ?? now()->year)->count()
                 : Etudiant::whereYear('created_at', now()->year)->count(),

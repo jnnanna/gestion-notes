@@ -46,13 +46,26 @@ class UtilisateurController extends Controller
         $departements = Departement::orderBy('nom')->get();
 
         // Statistiques
+        $enseignantsCount = 0;
+        $adminsCount = 0;
+        try {
+            $enseignantsCount = User::role('enseignant')->count();
+        } catch (\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+            // Role doesn't exist yet
+        }
+        try {
+            $adminsCount = User::role(['admin', 'super-admin'])->count();
+        } catch (\Spatie\Permission\Exceptions\RoleDoesNotExist $e) {
+            // Role doesn't exist yet
+        }
+        
         $stats = [
             'total' => User::count(),
             'actifs' => User::where('actif', true)->count(),
             'inactifs' => User::where('actif', false)->count(),
             'nouveaux_ce_mois' => User::whereMonth('created_at', now()->month)->count(),
-            'enseignants' => User::role('enseignant')->count(),
-            'admins' => User::role(['admin', 'super-admin'])->count(),
+            'enseignants' => $enseignantsCount,
+            'admins' => $adminsCount,
         ];
 
         return view('utilisateurs.index', compact('utilisateurs', 'roles', 'departements', 'stats'));

@@ -25,7 +25,7 @@ class ProfilController extends Controller
         // Statistiques de l'utilisateur
         $stats = [
             'feuilles_creees' => $user->feuillesNotesCreees()->count(),
-            'validations' => HistoriqueValidation::where('validateur_id', $user->id)->count(),
+            'validations' => HistoriqueValidation::where('user_id', $user->id)->count(),
             'derniere_connexion' => $user->last_login_at?->diffForHumans() ?? 'Jamais',
         ];
 
@@ -152,7 +152,7 @@ class ProfilController extends Controller
      */
     public function activites(): View
     {
-        $activites = HistoriqueValidation::where('validateur_id', Auth::id())
+        $activites = HistoriqueValidation::where('user_id', Auth::id())
             ->with(['feuilleNote.module'])
             ->latest()
             ->paginate(20);

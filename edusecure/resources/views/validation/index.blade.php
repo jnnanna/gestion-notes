@@ -187,8 +187,8 @@
         @php
             // Calculer les stats de la feuille
             $notesCollection = $feuille->notes;
-            $moyenne = $notesCollection->count() > 0 ? round($notesCollection->avg('valeur'), 2) : 0;
-            $tauxReussite = $notesCollection->count() > 0 ? round($notesCollection->where('valeur', '>=', 10)->count() / $notesCollection->count() * 100) : 0;
+            $moyenne = $notesCollection->count() > 0 ? round($notesCollection->avg('moyenne') ?? 0, 2) : 0;
+            $tauxReussite = $notesCollection->count() > 0 ? round($notesCollection->where('moyenne', '>=', 10)->count() / $notesCollection->count() * 100) : 0;
             $confianceOcr = $feuille->confiance_ocr ?? 0;
             
             // Déterminer le badge de statut

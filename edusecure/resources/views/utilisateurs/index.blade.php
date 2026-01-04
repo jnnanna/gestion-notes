@@ -192,17 +192,15 @@
                                     <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
                                 </a>
                                 @if($user->actif)
-                                    <form action="{{ route('utilisateurs.toggle-status', $user) }}" method="POST" class="inline">
+                                    <form action="{{ route('utilisateurs.desactiver', $user) }}" method="POST" class="inline">
                                         @csrf
-                                        @method('PATCH')
                                         <button type="submit" class="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-600 transition" title="Désactiver" onclick="return confirm('Désactiver cet utilisateur ?')">
                                             <span class="material-symbols-outlined text-[18px]">block</span>
                                         </button>
                                     </form>
                                 @else
-                                    <form action="{{ route('utilisateurs.toggle-status', $user) }}" method="POST" class="inline">
+                                    <form action="{{ route('utilisateurs.activer', $user) }}" method="POST" class="inline">
                                         @csrf
-                                        @method('PATCH')
                                         <button type="submit" class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Activer">
                                             <span class="material-symbols-outlined text-[18px]">check_circle</span>
                                         </button>

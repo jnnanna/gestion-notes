@@ -79,7 +79,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function historiqueValidations(): HasMany
     {
-        return $this->hasMany(HistoriqueValidation::class, 'validateur_id');
+        return $this->hasMany(HistoriqueValidation::class, 'user_id');
     }
 
     public function feuillesNotesValidees(): HasMany
@@ -89,7 +89,7 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function feuillesNotesCreees(): HasMany
     {
-        return $this->hasMany(FeuilleNote::class, 'cree_par');
+        return $this->hasMany(FeuilleNote::class, 'enseignant_id');
     }
 
     // Scopes

@@ -228,7 +228,3 @@
     @endforelse
 </div>
 @endsection
-        @endforeach
-    @endforelse
-</div>
-@endsection

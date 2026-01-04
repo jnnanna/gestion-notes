@@ -43,7 +43,7 @@
                             class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#135bec] focus:border-transparent @error('annee_academique_id') border-red-500 @enderror">
                         @foreach($annees ?? [] as $annee)
                             <option value="{{ $annee->id }}" {{ old('annee_academique_id', $anneeActive?->id) == $annee->id ? 'selected' : '' }}>
-                                {{ $annee->annee }} {{ $annee->est_active ? '(Active)' : '' }}
+                                {{ $annee->libelle ?? $annee->code }} {{ $annee->actif ? '(Active)' : '' }}
                             </option>
                         @endforeach
                     </select>

@@ -177,10 +177,3 @@
     @endforelse
 </div>
 @endsection
-                    </div>
-                </div>
-            </x-card>
-        @endforeach
-    @endforelse
-</div>
-@endsection

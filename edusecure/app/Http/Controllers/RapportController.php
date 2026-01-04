@@ -23,7 +23,7 @@ class RapportController extends Controller
      */
     public function index()
     {
-        $anneeActive = AnneeAcademique::where('est_active', true)->first();
+        $anneeActive = AnneeAcademique::where('actif', true)->orderByDesc('date_debut')->first();
         
         $stats = [
             'moyenne_globale' => $this->getMoyenneGlobale($anneeActive),
@@ -32,7 +32,7 @@ class RapportController extends Controller
             'nb_etudiants' => Etudiant::count(),
         ];
 
-        $annees = AnneeAcademique::orderByDesc('annee')->get();
+        $annees = AnneeAcademique::orderByDesc('date_debut')->get();
 
         return view('rapports.index', compact('stats', 'annees'));
     }
@@ -42,13 +42,13 @@ class RapportController extends Controller
      */
     public function moyennes(Request $request)
     {
-        $annees = AnneeAcademique::orderByDesc('annee')->get();
+        $annees = AnneeAcademique::orderByDesc('date_debut')->get();
         $departements = Departement::orderBy('nom')->get();
         $filieres = Filiere::orderBy('nom')->get();
 
         $anneeActive = $request->filled('annee') 
             ? AnneeAcademique::find($request->annee)
-            : AnneeAcademique::where('est_active', true)->first();
+            : AnneeAcademique::where('actif', true)->orderByDesc('date_debut')->first();
 
         // Stats globales
         $stats = $this->getStatsMoyennes($anneeActive);
@@ -74,7 +74,7 @@ class RapportController extends Controller
      */
     public function reussite(Request $request)
     {
-        $anneeActive = AnneeAcademique::where('est_active', true)->first();
+        $anneeActive = AnneeAcademique::where('actif', true)->orderByDesc('date_debut')->first();
 
         // Stats globales
         $totalEtudiants = Etudiant::count();
@@ -109,7 +109,7 @@ class RapportController extends Controller
     public function comparaison(Request $request)
     {
         $filieres = Filiere::orderBy('nom')->get();
-        $annees = AnneeAcademique::orderByDesc('annee')->get();
+        $annees = AnneeAcademique::orderByDesc('date_debut')->get();
 
         $comparaison_filieres = [];
         $comparaison_annees = [];
@@ -150,7 +150,7 @@ class RapportController extends Controller
             });
         }
 
-        return round($query->avg('note') ?? 0, 2);
+        return round($query->whereNotNull('moyenne')->avg('moyenne') ?? 0, 2);
     }
 
     private function getTauxReussiteGlobal(?AnneeAcademique $annee): float
@@ -309,7 +309,7 @@ class RapportController extends Controller
 
     private function getHistoriqueTauxReussite(): array
     {
-        $annees = AnneeAcademique::orderByDesc('annee')->take(5)->get();
+        $annees = AnneeAcademique::orderByDesc('date_debut')->take(5)->get();
         $result = [];
         $previousTaux = null;
 
@@ -322,7 +322,7 @@ class RapportController extends Controller
             $previousTaux = $taux;
 
             $result[] = [
-                'annee' => $annee->annee,
+                'annee' => $annee->libelle ?? $annee->code,
                 'inscrits' => $totalEtudiants,
                 'admis' => $nbAdmis,
                 'ajournes' => $totalEtudiants - $nbAdmis,
@@ -336,7 +336,7 @@ class RapportController extends Controller
 
     private function getEvolutionTauxReussite(): float
     {
-        $annees = AnneeAcademique::orderByDesc('annee')->take(2)->get();
+        $annees = AnneeAcademique::orderByDesc('date_debut')->take(2)->get();
         
         if ($annees->count() < 2) {
             return 0;
@@ -374,7 +374,7 @@ class RapportController extends Controller
 
     private function comparerFilieres(int $filiere1Id, int $filiere2Id): array
     {
-        $anneeActive = AnneeAcademique::where('est_active', true)->first();
+        $anneeActive = AnneeAcademique::where('actif', true)->orderByDesc('date_debut')->first();
         $result = [];
 
         foreach ([$filiere1Id, $filiere2Id] as $filiereId) {
