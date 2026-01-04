@@ -51,9 +51,27 @@
                 <span class="material-symbols-outlined text-[20px]">history</span>
                 Historique
             </a>
-            <x-button variant="secondary" size="md" icon="download">
-                Télécharger PDF
-            </x-button>
+            <a href="{{ route('feuilles-notes.pdf', $feuilleNote) }}" target="_blank">
+                <x-button variant="secondary" size="md" icon="download">
+                    Télécharger PDF
+                </x-button>
+            </a>
+            @if($feuilleNote->statut->value === 'brouillon')
+                <form action="{{ route('feuilles-notes.soumettre', $feuilleNote) }}" method="POST" class="inline">
+                    @csrf
+                    <x-button variant="primary" size="md" icon="send" type="submit">
+                        Soumettre
+                    </x-button>
+                </form>
+            @endif
+            @if($feuilleNote->statut->value === 'valide' && !$feuilleNote->verrouille)
+                <form action="{{ route('feuilles-notes.verrouiller', $feuilleNote) }}" method="POST" class="inline">
+                    @csrf
+                    <x-button variant="secondary" size="md" icon="lock" type="submit">
+                        Verrouiller
+                    </x-button>
+                </form>
+            @endif
         </div>
     </div>
 

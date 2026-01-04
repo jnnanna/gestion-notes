@@ -105,14 +105,43 @@ class ExportationController extends Controller
     /**
      * Affiche l'historique des exports.
      */
-    public function historique(): View
+    public function historique(Request $request): View
     {
-        $exports = Export::where('user_id', Auth::id())
-            ->nonExpires()
-            ->latest()
-            ->paginate(20);
+        $query = Export::where('user_id', Auth::id());
 
-        return view('exportation.historique', compact('exports'));
+        // Filtres
+        if ($request->filled('type_filter')) {
+            $query->where('type_document', $request->type_filter);
+        }
+
+        if ($request->filled('format_filter')) {
+            $query->where('format', $request->format_filter);
+        }
+
+        if ($request->filled('statut_filter')) {
+            if ($request->statut_filter === 'disponible') {
+                $query->nonExpires();
+            } elseif ($request->statut_filter === 'expire') {
+                $query->expires();
+            }
+        }
+
+        if ($request->filled('date_filter')) {
+            $query->whereDate('created_at', $request->date_filter);
+        }
+
+        $exports = $query->latest()->paginate(20)->withQueryString();
+
+        // Statistiques
+        $baseQuery = Export::where('user_id', Auth::id());
+        $stats = [
+            'total' => $baseQuery->count(),
+            'disponibles' => (clone $baseQuery)->nonExpires()->count(),
+            'expires' => (clone $baseQuery)->expires()->count(),
+            'espace' => round($baseQuery->sum('taille') / (1024 * 1024), 1), // En MB
+        ];
+
+        return view('exportation.historique', compact('exports', 'stats'));
     }
 
     /**

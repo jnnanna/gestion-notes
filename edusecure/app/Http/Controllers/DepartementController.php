@@ -125,4 +125,38 @@ class DepartementController extends Controller
             ->route('departements.index')
             ->with('success', 'Département supprimé avec succès.');
     }
+
+    /**
+     * Exporte les départements en CSV.
+     */
+    public function export()
+    {
+        $departements = Departement::with('chef')->get();
+
+        $filename = 'departements_' . date('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($departements) {
+            $file = fopen('php://output', 'w');
+
+            fputcsv($file, ['code', 'nom', 'chef', 'actif'], ';');
+
+            foreach ($departements as $departement) {
+                fputcsv($file, [
+                    $departement->code,
+                    $departement->nom,
+                    $departement->chef?->name,
+                    $departement->actif ? 'Oui' : 'Non',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

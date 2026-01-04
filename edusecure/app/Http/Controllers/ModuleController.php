@@ -263,4 +263,102 @@ class ModuleController extends Controller
             'nombre_feuilles' => $module->feuillesNotes()->count(),
         ];
     }
+
+    /**
+     * Importe des modules depuis un fichier CSV.
+     */
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:2048',
+        ]);
+
+        $file = $request->file('file');
+        $imported = 0;
+        $errors = [];
+
+        if (($handle = fopen($file->getPathname(), 'r')) !== false) {
+            $header = fgetcsv($handle, 1000, ';');
+
+            while (($data = fgetcsv($handle, 1000, ';')) !== false) {
+                try {
+                    $row = array_combine($header, $data);
+
+                    // Trouver la filière et le semestre
+                    $filiere = Filiere::where('code', $row['filiere_code'] ?? '')->first();
+                    $semestre = Semestre::where('code', $row['semestre_code'] ?? '')->first();
+
+                    if (!$filiere || !$semestre) {
+                        $errors[] = "Ligne ignorée: Filière ou semestre introuvable pour {$row['code']}";
+                        continue;
+                    }
+
+                    Module::updateOrCreate(
+                        ['code' => $row['code']],
+                        [
+                            'nom' => $row['nom'],
+                            'filiere_id' => $filiere->id,
+                            'semestre_id' => $semestre->id,
+                            'coefficient' => $row['coefficient'] ?? 1,
+                            'volume_horaire' => $row['volume_horaire'] ?? null,
+                            'actif' => true,
+                        ]
+                    );
+
+                    $imported++;
+                } catch (\Exception $e) {
+                    $errors[] = "Erreur: " . $e->getMessage();
+                }
+            }
+
+            fclose($handle);
+        }
+
+        $message = "{$imported} module(s) importé(s) avec succès.";
+        if (!empty($errors)) {
+            $message .= " " . count($errors) . " erreur(s).";
+        }
+
+        return redirect()
+            ->route('modules.index')
+            ->with('success', $message);
+    }
+
+    /**
+     * Exporte les modules en CSV.
+     */
+    public function export()
+    {
+        $modules = Module::with(['filiere', 'semestre'])->get();
+
+        $filename = 'modules_' . date('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($modules) {
+            $file = fopen('php://output', 'w');
+
+            // En-tête
+            fputcsv($file, ['code', 'nom', 'filiere_code', 'semestre_code', 'coefficient', 'volume_horaire', 'actif'], ';');
+
+            foreach ($modules as $module) {
+                fputcsv($file, [
+                    $module->code,
+                    $module->nom,
+                    $module->filiere?->code,
+                    $module->semestre?->code,
+                    $module->coefficient,
+                    $module->volume_horaire,
+                    $module->actif ? 'Oui' : 'Non',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

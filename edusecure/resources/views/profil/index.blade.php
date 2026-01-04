@@ -82,16 +82,23 @@
                             Photo recommandée : format carré, 500x500px minimum, JPG ou PNG
                         </p>
                         <div class="flex gap-3">
-                            <label class="cursor-pointer">
-                                <input type="file" accept="image/*" class="hidden">
-                                <span class="inline-flex items-center gap-2 px-4 py-2 bg-[#135bec] text-white text-sm font-medium rounded-lg hover:bg-[#0f4bc4] transition">
-                                    <span class="material-symbols-outlined text-[18px]">upload</span>
-                                    Changer la photo
-                                </span>
-                            </label>
-                            <button class="px-4 py-2 border border-[#e7ebf3] dark:border-gray-700 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition">
-                                Supprimer
-                            </button>
+                            <form action="{{ route('profil.update-avatar') }}" method="POST" enctype="multipart/form-data" class="inline">
+                                @csrf
+                                <label class="cursor-pointer">
+                                    <input type="file" name="avatar" accept="image/*" class="hidden" onchange="this.form.submit()">
+                                    <span class="inline-flex items-center gap-2 px-4 py-2 bg-[#135bec] text-white text-sm font-medium rounded-lg hover:bg-[#0f4bc4] transition">
+                                        <span class="material-symbols-outlined text-[18px]">upload</span>
+                                        Changer la photo
+                                    </span>
+                                </label>
+                            </form>
+                            <form action="{{ route('profil.delete-avatar') }}" method="POST" class="inline">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class="px-4 py-2 border border-[#e7ebf3] dark:border-gray-700 text-red-600 text-sm font-medium rounded-lg hover:bg-red-50 dark:hover:bg-red-900/10 transition" onclick="return confirm('Supprimer votre photo de profil ?')">
+                                    Supprimer
+                                </button>
+                            </form>
                         </div>
                     </div>
                 </div>

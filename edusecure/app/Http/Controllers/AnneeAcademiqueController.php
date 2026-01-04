@@ -80,4 +80,41 @@ class AnneeAcademiqueController extends Controller
             ->route('annees-academiques. index')
             ->with('success', 'Année académique supprimée avec succès.');
     }
+
+    /**
+     * Active une année académique (désactive les autres)
+     */
+    public function activer(AnneeAcademique $anneeAcademique): RedirectResponse
+    {
+        // Désactiver toutes les autres années
+        AnneeAcademique::where('id', '!=', $anneeAcademique->id)
+            ->where('actif', true)
+            ->update(['actif' => false]);
+
+        // Activer celle-ci
+        $anneeAcademique->update(['actif' => true]);
+
+        return redirect()
+            ->route('annees-academiques.index')
+            ->with('success', 'L\'année académique "' . ($anneeAcademique->libelle ?? $anneeAcademique->code) . '" est maintenant active.');
+    }
+
+    /**
+     * Clôture une année académique
+     */
+    public function cloturer(AnneeAcademique $anneeAcademique): RedirectResponse
+    {
+        if ($anneeAcademique->actif) {
+            return redirect()
+                ->route('annees-academiques.index')
+                ->with('error', 'Impossible de clôturer l\'année académique active. Veuillez d\'abord en activer une autre.');
+        }
+
+        // Marquer comme clôturée (on pourrait ajouter un champ 'cloturee' au modèle)
+        $anneeAcademique->update(['actif' => false]);
+
+        return redirect()
+            ->route('annees-academiques.index')
+            ->with('success', 'L\'année académique "' . ($anneeAcademique->libelle ?? $anneeAcademique->code) . '" a été clôturée.');
+    }
 }

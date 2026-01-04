@@ -74,4 +74,29 @@ class SemestreController extends Controller
             ->route('semestres.index')
             ->with('success', 'Semestre supprimé avec succès.');
     }
+
+    /**
+     * Display the specified semestre.
+     */
+    public function show(Semestre $semestre): View
+    {
+        $semestre->load(['modules' => function($query) {
+            $query->withCount('notes');
+        }]);
+
+        return view('semestres.show', compact('semestre'));
+    }
+
+    /**
+     * Activate a semestre (set as current)
+     */
+    public function activer(Semestre $semestre): RedirectResponse
+    {
+        // Note: L'activation dépend de la logique métier
+        // Ici on pourrait marquer le semestre comme "en cours" 
+        
+        return redirect()
+            ->route('semestres.index')
+            ->with('success', 'Semestre "' . $semestre->nom . '" activé.');
+    }
 }

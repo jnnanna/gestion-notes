@@ -44,9 +44,45 @@
             </p>
         </div>
         <div class="flex gap-3">
-            <a href="{{ route('etudiants.import') }}">
-                <x-button variant="secondary" icon="upload" size="md">
+            <div x-data="{ showImportModal: false }">
+                <x-button variant="secondary" icon="upload" size="md" @click="showImportModal = true">
                     Importer (CSV/Excel)
+                </x-button>
+                
+                <!-- Modal Import -->
+                <div x-show="showImportModal" 
+                     x-transition
+                     class="fixed inset-0 z-50 flex items-center justify-center bg-black/50" 
+                     style="display: none;">
+                    <div class="bg-white dark:bg-[#1a2234] rounded-xl shadow-xl max-w-md w-full mx-4 p-6">
+                        <h3 class="text-lg font-bold text-[#0d121b] dark:text-white mb-4">Importer des étudiants</h3>
+                        <form action="{{ route('etudiants.import') }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="mb-4">
+                                <label class="block text-sm font-medium text-[#4c669a] dark:text-gray-400 mb-2">
+                                    Fichier CSV ou Excel
+                                </label>
+                                <input type="file" name="file" accept=".csv,.xlsx,.xls" required
+                                       class="w-full rounded-lg border border-[#e7ebf3] dark:border-gray-700 p-2 text-sm" />
+                                <p class="text-xs text-[#4c669a] dark:text-gray-400 mt-1">
+                                    Format: matricule; nom; prenom; email; filiere_code; niveau
+                                </p>
+                            </div>
+                            <div class="flex justify-end gap-3">
+                                <x-button type="button" variant="secondary" size="sm" @click="showImportModal = false">
+                                    Annuler
+                                </x-button>
+                                <x-button type="submit" variant="primary" size="sm" icon="upload">
+                                    Importer
+                                </x-button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            <a href="{{ route('etudiants.export') }}">
+                <x-button variant="secondary" icon="download" size="md">
+                    Exporter
                 </x-button>
             </a>
             <a href="{{ route('etudiants.create') }}">

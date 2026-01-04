@@ -45,13 +45,18 @@
                 Validez ou rejetez les feuilles de notes soumises par les enseignants
             </p>
         </div>
-        <div class="flex gap-3">
-            <x-button variant="secondary" icon="filter_list" size="md">
+        <div class="flex gap-3" x-data="{ selectedFeuilles: [], showFilters: false }">
+            <x-button variant="secondary" icon="filter_list" size="md" @click="showFilters = !showFilters">
                 Filtres avancés
             </x-button>
-            <x-button variant="primary" icon="done_all" size="md">
-                Valider la sélection
-            </x-button>
+            <form action="{{ route('validation.valider-selection') }}" method="POST" id="validationForm">
+                @csrf
+                <input type="hidden" name="feuilles" id="selectedFeuilles" value="">
+                <x-button variant="primary" icon="done_all" size="md" type="submit" 
+                    onclick="document.getElementById('selectedFeuilles').value = JSON.stringify(Array.from(document.querySelectorAll('input[name=\'feuille_check\']:checked')).map(cb => cb.value)); return confirm('Valider les feuilles sélectionnées ?');">
+                    Valider la sélection
+                </x-button>
+            </form>
         </div>
     </div>
 </div>

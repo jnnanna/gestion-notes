@@ -522,13 +522,22 @@
         {{-- Backup --}}
         <x-card title="Sauvegarde" icon="backup">
             <div class="space-y-4">
+                @if(isset($lastBackup))
                 <div class="flex items-center justify-between p-4 bg-green-50 dark:bg-green-900/10 rounded-lg border border-green-100 dark:border-green-900/20">
                     <div>
                         <p class="font-medium text-green-900 dark:text-green-300 mb-1">Dernière sauvegarde</p>
-                        <p class="text-sm text-green-700 dark:text-green-400">Il y a 2 heures • 245 MB</p>
+                        <p class="text-sm text-green-700 dark:text-green-400">{{ $lastBackup['date'] }} • {{ $lastBackup['size'] }}</p>
                     </div>
-                    <a href="#" class="text-sm font-medium text-green-600 hover:text-green-700">Télécharger</a>
+                    <a href="{{ route('parametres.download-backup', $lastBackup['filename']) }}" class="text-sm font-medium text-green-600 hover:text-green-700">Télécharger</a>
                 </div>
+                @else
+                <div class="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/10 rounded-lg border border-gray-100 dark:border-gray-900/20">
+                    <div>
+                        <p class="font-medium text-gray-900 dark:text-gray-300 mb-1">Aucune sauvegarde</p>
+                        <p class="text-sm text-gray-700 dark:text-gray-400">Créez une première sauvegarde</p>
+                    </div>
+                </div>
+                @endif
 
                 <form action="{{ route('parametres.create-backup') }}" method="POST" class="p-6 border-2 border-dashed border-green-300 dark:border-green-800 rounded-lg text-center">
                     @csrf

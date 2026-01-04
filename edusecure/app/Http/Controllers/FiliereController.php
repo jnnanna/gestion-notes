@@ -135,4 +135,113 @@ class FiliereController extends Controller
             ->route('filieres.index')
             ->with('success', 'Filière supprimée avec succès.');
     }
+
+    /**
+     * Affiche les étudiants d'une filière.
+     */
+    public function etudiants(Filiere $filiere): View
+    {
+        $etudiants = $filiere->etudiants()
+            ->with('notes')
+            ->paginate(30);
+
+        return view('filieres.etudiants', compact('filiere', 'etudiants'));
+    }
+
+    /**
+     * Affiche les modules d'une filière.
+     */
+    public function modules(Filiere $filiere): View
+    {
+        $modules = $filiere->modules()
+            ->with(['semestre', 'responsable'])
+            ->withCount('notes')
+            ->get();
+
+        return view('filieres.modules', compact('filiere', 'modules'));
+    }
+
+    /**
+     * Importe des filières depuis un fichier CSV.
+     */
+    public function import(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'file' => 'required|file|mimes:csv,txt|max:2048',
+        ]);
+
+        $file = $request->file('file');
+        $imported = 0;
+
+        if (($handle = fopen($file->getPathname(), 'r')) !== false) {
+            $header = fgetcsv($handle, 1000, ';');
+
+            while (($data = fgetcsv($handle, 1000, ';')) !== false) {
+                try {
+                    $row = array_combine($header, $data);
+
+                    $departement = Departement::where('code', $row['departement_code'] ?? '')->first();
+
+                    if (!$departement) {
+                        continue;
+                    }
+
+                    Filiere::updateOrCreate(
+                        ['code' => $row['code']],
+                        [
+                            'nom' => $row['nom'],
+                            'departement_id' => $departement->id,
+                            'niveau' => $row['niveau'] ?? 'Licence',
+                            'actif' => true,
+                        ]
+                    );
+
+                    $imported++;
+                } catch (\Exception $e) {
+                    continue;
+                }
+            }
+
+            fclose($handle);
+        }
+
+        return redirect()
+            ->route('filieres.index')
+            ->with('success', "{$imported} filière(s) importée(s) avec succès.");
+    }
+
+    /**
+     * Exporte les filières en CSV.
+     */
+    public function export()
+    {
+        $filieres = Filiere::with('departement')->get();
+
+        $filename = 'filieres_' . date('Y-m-d_His') . '.csv';
+
+        $headers = [
+            'Content-Type' => 'text/csv',
+            'Content-Disposition' => "attachment; filename=\"{$filename}\"",
+        ];
+
+        $callback = function () use ($filieres) {
+            $file = fopen('php://output', 'w');
+
+            fputcsv($file, ['code', 'nom', 'departement_code', 'niveau', 'actif'], ';');
+
+            foreach ($filieres as $filiere) {
+                fputcsv($file, [
+                    $filiere->code,
+                    $filiere->nom,
+                    $filiere->departement?->code,
+                    $filiere->niveau,
+                    $filiere->actif ? 'Oui' : 'Non',
+                ], ';');
+            }
+
+            fclose($file);
+        };
+
+        return response()->stream($callback, 200, $headers);
+    }
 }

@@ -44,12 +44,15 @@ Route::middleware(['auth', 'verified'])->group(function () {
     
     // Départements
     Route::resource('departements', DepartementController::class);
+    Route::get('departements-export', [DepartementController::class, 'export'])->name('departements.export');
     
     // Filières
     Route::resource('filieres', FiliereController:: class);
     Route::prefix('filieres')->name('filieres.')->group(function () {
         Route::get('{filiere}/etudiants', [FiliereController::class, 'etudiants'])->name('etudiants');
         Route::get('{filiere}/modules', [FiliereController::class, 'modules'])->name('modules');
+        Route::post('import', [FiliereController::class, 'import'])->name('import');
+        Route::get('export', [FiliereController::class, 'export'])->name('export');
     });
     
     // Modules
@@ -57,14 +60,18 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::prefix('modules')->name('modules.')->group(function () {
         Route::get('{module}/notes', [ModuleController::class, 'notes'])->name('notes');
         Route::get('{module}/statistiques', [ModuleController::class, 'statistiques'])->name('statistiques');
+        Route::post('import', [ModuleController::class, 'import'])->name('import');
+        Route::get('export', [ModuleController::class, 'export'])->name('export');
     });
     
     // Semestres
     Route::resource('semestres', SemestreController::class)->except(['create', 'edit']);
+    Route::post('semestres/{semestre}/activer', [SemestreController::class, 'activer'])->name('semestres.activer');
     
     // Années Académiques
     Route::resource('annees-academiques', AnneeAcademiqueController::class);
     Route::post('annees-academiques/{anneeAcademique}/activer', [AnneeAcademiqueController::class, 'activer'])->name('annees-academiques.activer');
+    Route::post('annees-academiques/{anneeAcademique}/cloturer', [AnneeAcademiqueController::class, 'cloturer'])->name('annees-academiques.cloturer');
     
     // ========================================
     // GESTION DES UTILISATEURS

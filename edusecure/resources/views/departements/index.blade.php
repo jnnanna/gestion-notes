@@ -22,9 +22,16 @@
         </p>
     </div>
     <div class="flex gap-3">
-        <x-button variant="primary" icon="add" size="md" href="{{ route('departements.create') }}">
-            Nouveau Département
-        </x-button>
+        <a href="{{ route('departements.export') }}">
+            <x-button variant="secondary" icon="download" size="md">
+                Exporter CSV
+            </x-button>
+        </a>
+        <a href="{{ route('departements.create') }}">
+            <x-button variant="primary" icon="add" size="md">
+                Nouveau Département
+            </x-button>
+        </a>
     </div>
 </div>
 
