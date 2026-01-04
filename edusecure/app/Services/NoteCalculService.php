@@ -136,13 +136,13 @@ class NoteCalculService
      */
     public function getStatistiquesFeuille(FeuilleNote $feuilleNote): array
     {
-        $notes = $feuilleNote->notes()->whereNotNull('note')->get();
+        $notes = $feuilleNote->notes()->whereNotNull('moyenne')->get();
 
         if ($notes->isEmpty()) {
             return $this->getStatistiquesVides();
         }
 
-        $valeurs = $notes->pluck('note');
+        $valeurs = $notes->pluck('moyenne');
 
         return [
             'nb_notes' => $notes->count(),
@@ -152,7 +152,7 @@ class NoteCalculService
             'note_max' => $valeurs->max(),
             'note_min' => $valeurs->min(),
             'mediane' => $this->mediane($valeurs->toArray()),
-            'taux_reussite' => round($notes->where('note', '>=', $this->seuilAdmission)->count() / $notes->count() * 100, 1),
+            'taux_reussite' => round($notes->where('moyenne', '>=', $this->seuilAdmission)->count() / $notes->count() * 100, 1),
             'distribution' => $this->calculerDistribution($valeurs->toArray()),
         ];
     }
@@ -167,9 +167,9 @@ class NoteCalculService
             if ($annee) {
                 $q->where('annee_academique_id', $annee->id);
             }
-        })->whereNotNull('note');
+        })->whereNotNull('moyenne');
 
-        $notes = $query->pluck('note');
+        $notes = $query->pluck('moyenne');
 
         if ($notes->isEmpty()) {
             return $this->getStatistiquesVides();
@@ -193,7 +193,7 @@ class NoteCalculService
     public function getStatistiquesGlobales(?AnneeAcademique $annee = null, ?Filiere $filiere = null): array
     {
         $query = Note::query()
-            ->whereNotNull('note')
+            ->whereNotNull('moyenne')
             ->when($annee, function ($q) use ($annee) {
                 $q->whereHas('feuilleNote', fn($fq) => $fq->where('annee_academique_id', $annee->id));
             })
@@ -201,7 +201,7 @@ class NoteCalculService
                 $q->whereHas('etudiant', fn($eq) => $eq->where('filiere_id', $filiere->id));
             });
 
-        $notes = $query->pluck('note');
+        $notes = $query->pluck('moyenne');
 
         $nbEtudiants = Etudiant::when($filiere, fn($q) => $q->where('filiere_id', $filiere->id))->count();
 

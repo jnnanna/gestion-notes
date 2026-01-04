@@ -237,10 +237,12 @@ class ModuleController extends Controller
     private function calculerStatistiques(Module $module): array
     {
         $notes = $module->notes()->pluck('moyenne')->filter();
+        $nombreEtudiants = $module->notes()->distinct('etudiant_id')->count('etudiant_id');
 
         if ($notes->isEmpty()) {
             return [
                 'nombre_notes' => 0,
+                'nombre_etudiants' => $nombreEtudiants,
                 'moyenne' => 0,
                 'min' => 0,
                 'max' => 0,
@@ -255,6 +257,7 @@ class ModuleController extends Controller
 
         return [
             'nombre_notes' => $notes->count(),
+            'nombre_etudiants' => $nombreEtudiants,
             'moyenne' => round($moyenne, 2),
             'min' => round($notes->min(), 2),
             'max' => round($notes->max(), 2),

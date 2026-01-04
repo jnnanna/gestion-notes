@@ -189,7 +189,7 @@ class RapportController extends Controller
             });
         }
 
-        $notes = $query->pluck('note');
+        $notes = $query->pluck('moyenne');
 
         return [
             'moyenne_generale' => round($notes->avg() ?? 0, 2),

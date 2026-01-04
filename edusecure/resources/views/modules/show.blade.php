@@ -48,7 +48,7 @@
         <div class="bg-white dark:bg-gray-800 rounded-xl p-6 border border-gray-200 dark:border-gray-700">
             <div class="flex items-center justify-between">
                 <span class="material-symbols-outlined text-3xl text-green-500">groups</span>
-                <span class="text-3xl font-bold text-gray-900 dark:text-white">{{ $module->etudiants_count ?? $module->etudiants()->count() }}</span>
+                <span class="text-3xl font-bold text-gray-900 dark:text-white">{{ $stats['nombre_etudiants'] ?? 0 }}</span>
             </div>
             <p class="mt-2 text-gray-600 dark:text-gray-400">Étudiants</p>
         </div>
@@ -112,7 +112,7 @@
 
             {{-- Feuilles de Notes Récentes --}}
             <x-card title="Feuilles de Notes Récentes" icon="assignment">
-                @if($feuillesNotes && $feuillesNotes->count() > 0)
+                @if($module->feuillesNotes && $module->feuillesNotes->count() > 0)
                     <div class="overflow-x-auto">
                         <table class="w-full">
                             <thead>

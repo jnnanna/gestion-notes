@@ -53,7 +53,7 @@
                 @csrf
                 <input type="hidden" name="feuilles" id="selectedFeuilles" value="">
                 <x-button variant="primary" icon="done_all" size="md" type="submit" 
-                    onclick="document.getElementById('selectedFeuilles').value = JSON.stringify(Array.from(document.querySelectorAll('input[name=\'feuille_check\']:checked')).map(cb => cb.value)); return confirm('Valider les feuilles sélectionnées ?');">
+                    onclick="document.getElementById('selectedFeuilles').value = JSON.stringify(Array.from(document.querySelectorAll('input[name=feuille_check]:checked')).map(cb => cb.value)); return confirm('Valider les feuilles sélectionnées ?');">
                     Valider la sélection
                 </x-button>
             </form>
