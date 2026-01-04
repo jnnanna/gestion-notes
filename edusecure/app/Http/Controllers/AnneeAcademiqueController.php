@@ -11,9 +11,28 @@ class AnneeAcademiqueController extends Controller
 {
     public function index(): View
     {
-        $anneesAcademiques = AnneeAcademique::latest()->paginate(10);
+        $anneesAcademiques = AnneeAcademique::withCount(['feuillesNotes'])
+            ->orderByDesc('date_debut')
+            ->paginate(10);
 
-        return view('annees-academiques. index', compact('anneesAcademiques'));
+        return view('annees-academiques.index', compact('anneesAcademiques'));
+    }
+
+    public function create(): View
+    {
+        return view('annees-academiques.form');
+    }
+
+    public function show(AnneeAcademique $anneeAcademique): View
+    {
+        $anneeAcademique->loadCount(['feuillesNotes']);
+        
+        return view('annees-academiques.show', compact('anneeAcademique'));
+    }
+
+    public function edit(AnneeAcademique $anneeAcademique): View
+    {
+        return view('annees-academiques.form', compact('anneeAcademique'));
     }
 
     public function store(Request $request): RedirectResponse

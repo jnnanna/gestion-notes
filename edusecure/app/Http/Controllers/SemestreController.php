@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Semestre;
+use App\Models\AnneeAcademique;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -22,6 +23,15 @@ class SemestreController extends Controller
     }
 
     /**
+     * Show the form for creating a new semestre.
+     */
+    public function create(): View
+    {
+        $anneesAcademiques = AnneeAcademique::orderBy('date_debut', 'desc')->get();
+        return view('semestres.form', compact('anneesAcademiques'));
+    }
+
+    /**
      * Store a newly created semestre in storage. 
      */
     public function store(Request $request): RedirectResponse
@@ -30,13 +40,28 @@ class SemestreController extends Controller
             'code' => 'required|string|max:10|unique:semestres,code',
             'nom' => 'required|string|max:255',
             'ordre' => 'required|integer|min:1',
+            'annee_academique_id' => 'nullable|exists:annees_academiques,id',
+            'date_debut' => 'nullable|date',
+            'date_fin' => 'nullable|date|after_or_equal:date_debut',
+            'actif' => 'boolean',
         ]);
+
+        $validated['actif'] = $request->has('actif');
 
         Semestre::create($validated);
 
         return redirect()
             ->route('semestres.index')
             ->with('success', 'Semestre créé avec succès.');
+    }
+
+    /**
+     * Show the form for editing the specified semestre.
+     */
+    public function edit(Semestre $semestre): View
+    {
+        $anneesAcademiques = AnneeAcademique::orderBy('date_debut', 'desc')->get();
+        return view('semestres.form', compact('semestre', 'anneesAcademiques'));
     }
 
     /**

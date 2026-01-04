@@ -65,7 +65,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     });
     
     // Semestres
-    Route::resource('semestres', SemestreController::class)->except(['create', 'edit']);
+    Route::resource('semestres', SemestreController::class);
     Route::post('semestres/{semestre}/activer', [SemestreController::class, 'activer'])->name('semestres.activer');
     
     // Années Académiques
