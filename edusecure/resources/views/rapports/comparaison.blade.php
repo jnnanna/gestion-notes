@@ -50,7 +50,7 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filière 1</label>
                         <select name="filiere1" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
                             <option value="">Sélectionner...</option>
-                            @foreach($filieres ?? [] as $filiere)
+                            @foreach($filieres as $filiere)
                                 <option value="{{ $filiere->id }}" {{ request('filiere1') == $filiere->id ? 'selected' : '' }}>{{ $filiere->nom }}</option>
                             @endforeach
                         </select>
@@ -59,7 +59,7 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filière 2</label>
                         <select name="filiere2" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
                             <option value="">Sélectionner...</option>
-                            @foreach($filieres ?? [] as $filiere)
+                            @foreach($filieres as $filiere)
                                 <option value="{{ $filiere->id }}" {{ request('filiere2') == $filiere->id ? 'selected' : '' }}>{{ $filiere->nom }}</option>
                             @endforeach
                         </select>
@@ -123,8 +123,8 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Année 1</label>
                         <select name="annee1" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
                             <option value="">Sélectionner...</option>
-                            @foreach($annees ?? [] as $annee)
-                                <option value="{{ $annee->id }}" {{ request('annee1') == $annee->id ? 'selected' : '' }}>{{ $annee->annee }}</option>
+                            @foreach($annees as $annee)
+                                <option value="{{ $annee->id }}" {{ request('annee1') == $annee->id ? 'selected' : '' }}>{{ $annee->libelle ?? $annee->annee }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -132,8 +132,8 @@
                         <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Année 2</label>
                         <select name="annee2" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white">
                             <option value="">Sélectionner...</option>
-                            @foreach($annees ?? [] as $annee)
-                                <option value="{{ $annee->id }}" {{ request('annee2') == $annee->id ? 'selected' : '' }}>{{ $annee->annee }}</option>
+                            @foreach($annees as $annee)
+                                <option value="{{ $annee->id }}" {{ request('annee2') == $annee->id ? 'selected' : '' }}>{{ $annee->libelle ?? $annee->annee }}</option>
                             @endforeach
                         </select>
                     </div>

@@ -47,7 +47,20 @@ class EtudiantController extends Controller
         $filieres = Filiere::active()->orderBy('nom')->get();
         $niveaux = Etudiant::select('niveau')->distinct()->pluck('niveau');
 
-        return view('etudiants.index', compact('etudiants', 'filieres', 'niveaux'));
+        // Statistiques
+        $anneeActuelle = \App\Models\AnneeAcademique::where('est_courante', true)->first();
+        $moyenneGenerale = Note::avg('valeur');
+        
+        $stats = [
+            'total' => Etudiant::count(),
+            'actifs' => Etudiant::where('statut', 'actif')->count(),
+            'nouveaux' => $anneeActuelle 
+                ? Etudiant::whereYear('created_at', $anneeActuelle->date_debut?->year ?? now()->year)->count()
+                : Etudiant::whereYear('created_at', now()->year)->count(),
+            'moyenne' => $moyenneGenerale ? number_format($moyenneGenerale, 1) : '0.0',
+        ];
+
+        return view('etudiants.index', compact('etudiants', 'filieres', 'niveaux', 'stats'));
     }
 
     /**

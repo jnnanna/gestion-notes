@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Filiere;
 use App\Models\Departement;
+use App\Models\Etudiant;
+use App\Models\Filiere;
+use App\Models\Module;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -21,7 +23,18 @@ class FiliereController extends Controller
             ->latest()
             ->get();
 
-        return view('filieres.index', compact('filieres'));
+        // Statistiques
+        $stats = [
+            'total' => Filiere::count(),
+            'departements' => Departement::count(),
+            'modules' => Module::count(),
+            'etudiants' => Etudiant::count(),
+        ];
+
+        // Liste des départements pour le filtre
+        $departements = Departement::orderBy('nom')->get();
+
+        return view('filieres.index', compact('filieres', 'stats', 'departements'));
     }
 
     /**

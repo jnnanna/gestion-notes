@@ -46,7 +46,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
     <x-stat-card 
         title="Total Utilisateurs" 
-        value="{{ $stats['total'] ?? 48 }}" 
+        value="{{ $stats['total'] }}" 
         icon="people" 
         iconBg="pink"
         subtitle="Tous rôles"
@@ -54,17 +54,17 @@
     
     <x-stat-card 
         title="Actifs" 
-        value="{{ $stats['actifs'] ?? 42 }}" 
+        value="{{ $stats['actifs'] }}" 
         icon="check_circle" 
         iconBg="green"
         trend="up"
-        trendValue="87%"
+        trendValue="{{ $stats['total'] > 0 ? round(($stats['actifs'] / $stats['total']) * 100) : 0 }}%"
         subtitle="Compte actif"
     />
     
     <x-stat-card 
         title="Enseignants" 
-        value="{{ $stats['enseignants'] ?? 28 }}" 
+        value="{{ $stats['enseignants'] }}" 
         icon="school" 
         iconBg="blue"
         subtitle="Personnel académique"
@@ -72,7 +72,7 @@
     
     <x-stat-card 
         title="Administrateurs" 
-        value="{{ $stats['admins'] ?? 5 }}" 
+        value="{{ $stats['admins'] }}" 
         icon="admin_panel_settings" 
         iconBg="purple"
         subtitle="Super admins"
@@ -148,7 +148,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#e7ebf3] dark:divide-gray-800">
-                @forelse($utilisateurs ?? [] as $user)
+                @forelse($utilisateurs as $user)
                     <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
                         <td class="px-4 py-3">
                             <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
@@ -164,9 +164,13 @@
                             <span class="text-[#4c669a] dark:text-gray-400">{{ $user->email }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <x-badge :variant="$user->roles->first()->name === 'super-admin' ? 'danger' : ($user->roles->first()->name === 'admin' ? 'warning' : 'info')">
-                                {{ $user->roles->first()->name ?? 'Aucun' }}
-                            </x-badge>
+                            @if($user->roles->first())
+                                <x-badge :variant="$user->roles->first()->name === 'super-admin' ? 'danger' : ($user->roles->first()->name === 'admin' ? 'warning' : 'info')">
+                                    {{ $user->roles->first()->name }}
+                                </x-badge>
+                            @else
+                                <x-badge variant="secondary">Aucun rôle</x-badge>
+                            @endif
                         </td>
                         <td class="px-4 py-3">
                             <span class="text-[#4c669a] dark:text-gray-400">{{ $user->departement->nom ?? '-' }}</span>
@@ -188,83 +192,45 @@
                                     <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
                                 </a>
                                 @if($user->actif)
-                                    <button class="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-600 transition" title="Désactiver">
-                                        <span class="material-symbols-outlined text-[18px]">block</span>
-                                    </button>
+                                    <form action="{{ route('utilisateurs.toggle-status', $user) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-600 transition" title="Désactiver" onclick="return confirm('Désactiver cet utilisateur ?')">
+                                            <span class="material-symbols-outlined text-[18px]">block</span>
+                                        </button>
+                                    </form>
                                 @else
-                                    <button class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Activer">
-                                        <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                                    </button>
+                                    <form action="{{ route('utilisateurs.toggle-status', $user) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('PATCH')
+                                        <button type="submit" class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Activer">
+                                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                                        </button>
+                                    </form>
                                 @endif
-                                <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                </button>
+                                <form action="{{ route('utilisateurs.destroy', $user) }}" method="POST" class="inline">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer" onclick="return confirm('Supprimer définitivement cet utilisateur ?')">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
                 @empty
-                    {{-- Sample Data --}}
-                    @foreach([
-                        ['name' => 'Admin Système', 'email' => 'admin@edusecure.ma', 'role' => 'super-admin', 'dept' => 'IT', 'actif' => true, 'login' => 'il y a 5 min'],
-                        ['name' => 'Dr. Sarah Martin', 'email' => 'sarah.martin@univ.ma', 'role' => 'enseignant', 'dept' => 'Informatique', 'actif' => true, 'login' => 'il y a 2h'],
-                        ['name' => 'Pr. Ahmed Benali', 'email' => 'ahmed.benali@univ.ma', 'role' => 'enseignant', 'dept' => 'Informatique', 'actif' => true, 'login' => 'hier'],
-                        ['name' => 'Fatima Zahra', 'email' => 'f.zahra@univ.ma', 'role' => 'secretaire', 'dept' => 'Scolarité', 'actif' => true, 'login' => 'il y a 1 jour'],
-                        ['name' => 'Mohamed Idrissi', 'email' => 'm.idrissi@univ.ma', 'role' => 'admin', 'dept' => 'IT', 'actif' => false, 'login' => 'jamais'],
-                    ] as $sample)
-                        <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
-                            <td class="px-4 py-3">
-                                <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
-                            </td>
-                            <td class="px-4 py-3">
-                                <div class="size-10 rounded-full bg-cover bg-center" style="background-image: url('https://ui-avatars.com/api/?name={{urlencode($sample['name'])}}&background=135bec&color=fff');"></div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <p class="font-medium text-[#0d121b] dark:text-white">{{ $sample['name'] }}</p>
-                                <p class="text-xs text-[#4c669a] dark:text-gray-400">+212 6 XX XX XX XX</p>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['email'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <x-badge :variant="$sample['role'] === 'super-admin' ? 'danger' : ($sample['role'] === 'admin' ? 'warning' : 'info')">
-                                    {{ $sample['role'] }}
-                                </x-badge>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['dept'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <x-badge :variant="$sample['actif'] ? 'success' : 'danger'" dot>
-                                    {{ $sample['actif'] ? 'Actif' : 'Inactif' }}
-                                </x-badge>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-xs text-[#4c669a] dark:text-gray-400">{{ $sample['login'] }}</span>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('utilisateurs.edit', 1) }}" class="p-1.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 text-[#135bec] transition" title="Modifier">
-                                        <span class="material-symbols-outlined text-[18px]">edit</span>
-                                    </a>
-                                    <a href="{{ route('utilisateurs.roles', 1) }}" class="p-1.5 rounded hover:bg-purple-50 dark:hover:bg-purple-900/20 text-purple-600 transition" title="Rôles">
-                                        <span class="material-symbols-outlined text-[18px]">admin_panel_settings</span>
-                                    </a>
-                                    @if($sample['actif'])
-                                        <button class="p-1.5 rounded hover:bg-orange-50 dark:hover:bg-orange-900/20 text-orange-600 transition" title="Désactiver">
-                                            <span class="material-symbols-outlined text-[18px]">block</span>
-                                        </button>
-                                    @else
-                                        <button class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Activer">
-                                            <span class="material-symbols-outlined text-[18px]">check_circle</span>
-                                        </button>
-                                    @endif
-                                    <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                                    </button>
-                                </div>
-                            </td>
-                        </tr>
-                    @endforeach
+                    <tr>
+                        <td colspan="9" class="px-6 py-12 text-center">
+                            <div class="flex flex-col items-center justify-center">
+                                <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">group_off</span>
+                                <p class="text-[#4c669a] dark:text-gray-400 text-lg mb-2">Aucun utilisateur trouvé</p>
+                                <p class="text-sm text-[#4c669a] dark:text-gray-500 mb-4">Ajoutez votre premier utilisateur pour commencer.</p>
+                                <a href="{{ route('utilisateurs.create') }}">
+                                    <x-button variant="primary" icon="add">Nouvel Utilisateur</x-button>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
@@ -272,14 +238,7 @@
 
     {{-- Table Footer --}}
     <div class="p-4 bg-[#f8f9fc] dark:bg-gray-800/50 border-t border-[#e7ebf3] dark:border-gray-800">
-        <div class="flex items-center justify-between">
-            <span class="text-sm text-[#4c669a] dark:text-gray-400">
-                Affichage de 1 à 5 sur {{ $stats['total'] ?? 48 }} résultats
-            </span>
-            <div class="flex items-center gap-2">
-                {{-- Pagination here --}}
-            </div>
-        </div>
+        {{ $utilisateurs->withQueryString()->links() }}
     </div>
 </x-card>
 @endsection

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Departement;
+use App\Models\Etudiant;
+use App\Models\Filiere;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -20,7 +22,15 @@ class DepartementController extends Controller
             ->latest()
             ->get();
 
-        return view('departements.index', compact('departements'));
+        // Statistiques
+        $stats = [
+            'total' => Departement::count(),
+            'filieres' => Filiere::count(),
+            'enseignants' => User::role('enseignant')->count(),
+            'etudiants' => Etudiant::count(),
+        ];
+
+        return view('departements.index', compact('departements', 'stats'));
     }
 
     /**

@@ -38,8 +38,8 @@
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Année</label>
                 <select name="annee" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
                     <option value="">Toutes</option>
-                    @foreach($annees ?? [] as $annee)
-                        <option value="{{ $annee->id }}">{{ $annee->annee }}</option>
+                    @foreach($annees as $annee)
+                        <option value="{{ $annee->id }}">{{ $annee->libelle ?? $annee->annee }}</option>
                     @endforeach
                 </select>
             </div>
@@ -47,7 +47,7 @@
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Département</label>
                 <select name="departement" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
                     <option value="">Tous</option>
-                    @foreach($departements ?? [] as $dept)
+                    @foreach($departements as $dept)
                         <option value="{{ $dept->id }}">{{ $dept->nom }}</option>
                     @endforeach
                 </select>
@@ -56,7 +56,7 @@
                 <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Filière</label>
                 <select name="filiere" class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800">
                     <option value="">Toutes</option>
-                    @foreach($filieres ?? [] as $filiere)
+                    @foreach($filieres as $filiere)
                         <option value="{{ $filiere->id }}">{{ $filiere->nom }}</option>
                     @endforeach
                 </select>
@@ -74,28 +74,28 @@
         <div class="bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl p-6 text-white">
             <div class="flex items-center justify-between">
                 <span class="material-symbols-outlined text-3xl opacity-80">analytics</span>
-                <span class="text-3xl font-bold">{{ $stats['moyenne_generale'] ?? '13.5' }}</span>
+                <span class="text-3xl font-bold">{{ $stats['moyenne_generale'] }}</span>
             </div>
             <p class="mt-2 opacity-80">Moyenne Générale</p>
         </div>
         <div class="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white">
             <div class="flex items-center justify-between">
                 <span class="material-symbols-outlined text-3xl opacity-80">arrow_upward</span>
-                <span class="text-3xl font-bold">{{ $stats['note_max'] ?? '19.5' }}</span>
+                <span class="text-3xl font-bold">{{ $stats['note_max'] }}</span>
             </div>
             <p class="mt-2 opacity-80">Note Maximale</p>
         </div>
         <div class="bg-gradient-to-br from-red-500 to-red-600 rounded-xl p-6 text-white">
             <div class="flex items-center justify-between">
                 <span class="material-symbols-outlined text-3xl opacity-80">arrow_downward</span>
-                <span class="text-3xl font-bold">{{ $stats['note_min'] ?? '2.0' }}</span>
+                <span class="text-3xl font-bold">{{ $stats['note_min'] }}</span>
             </div>
             <p class="mt-2 opacity-80">Note Minimale</p>
         </div>
         <div class="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
             <div class="flex items-center justify-between">
                 <span class="material-symbols-outlined text-3xl opacity-80">calculate</span>
-                <span class="text-3xl font-bold">{{ $stats['mediane'] ?? '12.8' }}</span>
+                <span class="text-3xl font-bold">{{ $stats['mediane'] }}</span>
             </div>
             <p class="mt-2 opacity-80">Médiane</p>
         </div>
@@ -116,7 +116,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    @forelse($moyennes_filieres ?? [] as $data)
+                    @forelse($moyennes_filieres as $data)
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                         <td class="py-3 px-4">
                             <div class="font-medium text-gray-900 dark:text-white">{{ $data['filiere']->nom }}</div>
@@ -164,7 +164,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    @forelse($moyennes_modules ?? [] as $data)
+                    @forelse($moyennes_modules as $data)
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                         <td class="py-3 px-4">
                             <div class="font-medium text-gray-900 dark:text-white">{{ $data['module']->nom }}</div>

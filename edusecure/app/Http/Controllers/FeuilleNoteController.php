@@ -24,7 +24,7 @@ class FeuilleNoteController extends Controller
      */
     public function index(Request $request): View
     {
-        $query = FeuilleNote::with(['module', 'enseignant', 'anneeAcademique'])
+        $query = FeuilleNote::with(['module.filiere', 'enseignant', 'anneeAcademique'])
             ->withCount('notes');
 
         // Filtres
@@ -36,15 +36,40 @@ class FeuilleNoteController extends Controller
             $query->where('module_id', $request->module_id);
         }
 
-        if ($request->filled('enseignant_id')) {
-            $query->where('enseignant_id', $request->enseignant_id);
+        if ($request->filled('filiere_id')) {
+            $query->whereHas('module', fn($q) => $q->where('filiere_id', $request->filiere_id));
+        }
+
+        if ($request->filled('annee_id')) {
+            $query->where('annee_academique_id', $request->annee_id);
+        }
+
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('code', 'like', "%{$search}%")
+                  ->orWhereHas('module', fn($mq) => $mq->where('nom', 'like', "%{$search}%")->orWhere('code', 'like', "%{$search}%"));
+            });
         }
 
         $feuillesNotes = $query->latest()->paginate(20);
 
+        // Données pour les filtres
         $modules = Module::orderBy('nom')->get();
+        $filieres = \App\Models\Filiere::active()->orderBy('nom')->get();
+        $annees = \App\Models\AnneeAcademique::orderBy('date_debut', 'desc')->get();
 
-        return view('feuilles-notes.index', compact('feuillesNotes', 'modules'));
+        // Statistiques
+        $stats = [
+            'total' => FeuilleNote::count(),
+            'validees' => FeuilleNote::where('statut', StatutFeuilleNote::VALIDE)->count(),
+            'en_attente' => FeuilleNote::where('statut', StatutFeuilleNote::SOUMIS)->count(),
+            'verrouillees' => FeuilleNote::where('statut', StatutFeuilleNote::VERROUILLE)->count(),
+            'brouillons' => FeuilleNote::where('statut', StatutFeuilleNote::BROUILLON)->count(),
+            'rejetees' => FeuilleNote::where('statut', StatutFeuilleNote::REJETE)->count(),
+        ];
+
+        return view('feuilles-notes.index', compact('feuillesNotes', 'modules', 'filieres', 'annees', 'stats'));
     }
 
     /**

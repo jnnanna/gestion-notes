@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TypeAction;
+use App\Models\Departement;
 use App\Models\HistoriqueValidation;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -28,7 +29,10 @@ class ProfilController extends Controller
             'derniere_connexion' => $user->last_login_at?->diffForHumans() ?? 'Jamais',
         ];
 
-        return view('profil.index', compact('stats'));
+        // Liste des départements pour le formulaire
+        $departements = Departement::orderBy('nom')->get();
+
+        return view('profil.index', compact('stats', 'departements'));
     }
 
     public function update(Request $request): RedirectResponse

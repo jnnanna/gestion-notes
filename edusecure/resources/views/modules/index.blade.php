@@ -104,194 +104,95 @@
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-[#e7ebf3] dark:divide-gray-800">
-                            @forelse($modules ?? [] as $module)
+                            @forelse($modules as $module)
                                 <tr
                                     class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 {{ $loop->first ? 'border-l-[#135bec] bg-[#135bec]/5' : 'border-l-transparent' }} hover:border-l-[#135bec]">
                                     <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">
-                                        {{ $module->code ?? 'INF-101' }}
+                                        {{ $module->code }}
                                     </td>
                                     <td class="px-6 py-4">
                                         <div class="flex flex-col">
                                             <span class="font-bold text-[#0d121b] dark:text-white">
-                                                {{ $module->nom ?? 'Algorithmique I' }}
+                                                {{ $module->nom }}
                                             </span>
                                             <span class="text-xs text-[#4c669a] dark:text-gray-400">
-                                                {{ $module->filiere->nom ?? 'Génie Informatique' }}
+                                                {{ $module->filiere?->nom ?? 'Non assigné' }}
                                             </span>
                                         </div>
                                     </td>
                                     <td class="px-6 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="size-6 rounded-full bg-cover bg-center"
-                                                style="background-image: url('https://ui-avatars.com/api/? name={{ urlencode($module->responsable->name ?? 'Pr.  Benali') }}&background=135bec&color=fff');">
+                                        @if($module->responsable)
+                                            <div class="flex items-center gap-2">
+                                                <div class="size-6 rounded-full bg-cover bg-center"
+                                                    style="background-image: url('https://ui-avatars.com/api/?name={{ urlencode($module->responsable->name) }}&background=135bec&color=fff');">
+                                                </div>
+                                                <span class="font-medium text-[#0d121b] dark:text-white">
+                                                    {{ $module->responsable->name }}
+                                                </span>
                                             </div>
-                                            <span class="font-medium text-[#0d121b] dark:text-white">
-                                                {{ $module->responsable->name ?? 'Pr. Benali' }}
-                                            </span>
-                                        </div>
+                                        @else
+                                            <div class="flex items-center gap-2">
+                                                <div class="flex size-6 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-xs font-bold">?</div>
+                                                <span class="font-medium text-[#4c669a] dark:text-gray-400 italic">Non assigné</span>
+                                            </div>
+                                        @endif
                                     </td>
                                     <td class="px-6 py-4">
                                         <x-badge variant="default">
-                                            {{ $module->semestre->code ?? 'S1' }}
+                                            {{ $module->semestre?->code ?? '-' }}
                                         </x-badge>
                                     </td>
                                     <td class="px-6 py-4">
-                                        @if(($module->actif ?? true))
+                                        @if($module->actif)
                                             <x-badge variant="success" dot>Actif</x-badge>
                                         @else
                                             <x-badge variant="default" dot>Archivé</x-badge>
                                         @endif
                                     </td>
                                     <td class="px-6 py-4 text-right">
-                                        <button
-                                            class="text-[#4c669a] dark: text-gray-400 hover: text-[#135bec] transition-colors">
-                                            <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                        </button>
+                                        <div class="flex items-center justify-end gap-1">
+                                            <a href="{{ route('modules.show', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
+                                                <span class="material-symbols-outlined text-[18px]">visibility</span>
+                                            </a>
+                                            <a href="{{ route('modules.edit', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
+                                                <span class="material-symbols-outlined text-[18px]">edit</span>
+                                            </a>
+                                        </div>
                                     </td>
                                 </tr>
                             @empty
-                                {{-- Sample Data --}}
-                                <tr
-                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 border-l-transparent hover:border-l-[#135bec]">
-                                    <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">INF-101</td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-bold text-[#0d121b] dark: text-white">Algorithmique I</span>
-                                            <span class="text-xs text-[#4c669a] dark:text-gray-400">Génie Informatique</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="size-6 rounded-full bg-cover bg-center"
-                                                style="background-image:  url('https://ui-avatars.com/api/?name=Pr+Benali&background=135bec&color=fff');">
+                                <tr>
+                                    <td colspan="6" class="px-6 py-12 text-center">
+                                        <div class="flex flex-col items-center gap-3">
+                                            <div class="size-14 rounded-full bg-[#f8f9fc] dark:bg-gray-800 flex items-center justify-center">
+                                                <span class="material-symbols-outlined text-2xl text-[#4c669a]">view_module</span>
                                             </div>
-                                            <span class="font-medium text-[#0d121b] dark:text-white">Pr. Benali</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="default">S1</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="success" dot>Actif</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <button
-                                            class="text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
-                                            <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr
-                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 border-l-[#135bec] bg-[#135bec]/5">
-                                    <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">INF-204</td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-bold text-[#0d121b] dark:text-white">Bases de Données</span>
-                                            <span class="text-xs text-[#4c669a] dark:text-gray-400">Génie Logiciel</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="size-6 rounded-full bg-cover bg-center"
-                                                style="background-image: url('https://ui-avatars.com/api/?name=Pr+Mansouri&background=135bec&color=fff');">
+                                            <div>
+                                                <p class="text-[#0d121b] dark:text-white font-medium">Aucun module trouvé</p>
+                                                <p class="text-sm text-[#4c669a] dark:text-gray-400">Créez votre premier module</p>
                                             </div>
-                                            <span class="font-medium text-[#0d121b] dark:text-white">Pr. Mansouri</span>
                                         </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="default">S3</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="success" dot>Actif</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <button
-                                            class="text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
-                                            <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr
-                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 border-l-transparent hover:border-l-[#135bec]">
-                                    <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">MGT-301</td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-bold text-[#0d121b] dark:text-white">Management de Projet</span>
-                                            <span class="text-xs text-[#4c669a] dark:text-gray-400">Management</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div
-                                                class="flex size-6 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 text-xs font-bold">
-                                                ? </div>
-                                            <span class="font-medium text-[#4c669a] dark:text-gray-400 italic">Non
-                                                assigné</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="default">S5</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="warning" dot>En attente</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <button
-                                            class="text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
-                                            <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr
-                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 border-l-transparent hover:border-l-[#135bec] opacity-60">
-                                    <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">ANGL-101</td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-col">
-                                            <span class="font-bold text-[#0d121b] dark:text-white">Anglais Technique</span>
-                                            <span class="text-xs text-[#4c669a] dark:text-gray-400">Tronc Commun</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-2">
-                                            <div class="size-6 rounded-full bg-cover bg-center"
-                                                style="background-image: url('https://ui-avatars.com/api/?name=Mme+Dubois&background=135bec&color=fff');">
-                                            </div>
-                                            <span class="font-medium text-[#0d121b] dark:text-white">Mme. Dubois</span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="default">S1</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <x-badge variant="default">Archivé</x-badge>
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <button
-                                            class="text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
-                                            <span class="material-symbols-outlined text-[20px]">more_vert</span>
-                                        </button>
                                     </td>
                                 </tr>
                             @endforelse
+                                </tr>
                         </tbody>
                     </table>
                 </div>
 
                 {{-- Pagination --}}
+                @if($modules->hasPages() || $modules->count() > 0)
                 <div
                     class="flex items-center justify-between border-t border-[#e7ebf3] dark:border-gray-800 bg-[#f8f9fc] dark:bg-gray-800/50 px-6 py-3">
                     <p class="text-xs text-[#4c669a] dark:text-gray-400">
-                        Affichage de <span class="font-medium">1</span> à <span class="font-medium">4</span> sur <span
-                            class="font-medium">24</span> résultats
+                        Affichage de <span class="font-medium">{{ $modules->firstItem() ?? 0 }}</span> à <span class="font-medium">{{ $modules->lastItem() ?? 0 }}</span> sur <span
+                            class="font-medium">{{ $modules->total() }}</span> résultats
                     </p>
                     <div class="flex gap-1">
-                        <button
-                            class="rounded px-2 py-1 text-sm font-medium text-[#4c669a] hover:bg-white hover:text-[#135bec] dark:hover:bg-gray-700 disabled:opacity-50">Préc.
-                        </button>
-                        <button
-                            class="rounded px-2 py-1 text-sm font-medium text-[#4c669a] hover:bg-white hover:text-[#135bec] dark:hover:bg-gray-700 disabled:opacity-50">Suiv.</button>
+                        {{ $modules->withQueryString()->links() }}
                     </div>
                 </div>
+                @endif
             </div>
         </div>
 

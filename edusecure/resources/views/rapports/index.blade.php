@@ -79,19 +79,19 @@
     <x-card title="Aperçu Rapide" icon="dashboard">
         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
             <div class="text-center">
-                <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ $stats['moyenne_globale'] ?? '14.2' }}/20</div>
+                <div class="text-3xl font-bold text-blue-600 dark:text-blue-400">{{ $stats['moyenne_globale'] }}/20</div>
                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Moyenne Globale</div>
             </div>
             <div class="text-center">
-                <div class="text-3xl font-bold text-green-600 dark:text-green-400">{{ $stats['taux_reussite'] ?? '78' }}%</div>
+                <div class="text-3xl font-bold text-green-600 dark:text-green-400">{{ $stats['taux_reussite'] }}%</div>
                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Taux de Réussite</div>
             </div>
             <div class="text-center">
-                <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">{{ $stats['nb_filieres'] ?? '12' }}</div>
+                <div class="text-3xl font-bold text-purple-600 dark:text-purple-400">{{ $stats['nb_filieres'] }}</div>
                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Filières Actives</div>
             </div>
             <div class="text-center">
-                <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">{{ $stats['nb_etudiants'] ?? '1245' }}</div>
+                <div class="text-3xl font-bold text-orange-600 dark:text-orange-400">{{ $stats['nb_etudiants'] }}</div>
                 <div class="text-sm text-gray-500 dark:text-gray-400 mt-1">Étudiants Inscrits</div>
             </div>
         </div>
@@ -116,8 +116,8 @@
                     <select name="annee" 
                             class="w-full px-4 py-2 border border-gray-200 dark:border-gray-700 rounded-lg bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:ring-2 focus:ring-[#135bec] focus:border-transparent">
                         <option value="">Toutes les années</option>
-                        @foreach($annees ?? [] as $annee)
-                            <option value="{{ $annee->id }}">{{ $annee->annee }}</option>
+                        @foreach($annees as $annee)
+                            <option value="{{ $annee->id }}">{{ $annee->libelle ?? $annee->annee }}</option>
                         @endforeach
                     </select>
                 </div>

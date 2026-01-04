@@ -9,6 +9,20 @@
         ['label' => 'Accueil', 'url' => route('dashboard')],
         ['label' => 'Étudiants', 'url' => route('etudiants.index')],
     ];
+    
+    // Construire les options dynamiques
+    $filiereOptions = ['' => 'Toutes les filières'];
+    foreach($filieres ?? [] as $filiere) {
+        $filiereOptions[$filiere->id] = $filiere->nom;
+    }
+    
+    $niveauOptions = ['' => 'Tous les niveaux'];
+    foreach($niveaux ?? [] as $niveau) {
+        $niveauOptions[$niveau] = $niveau;
+    }
+    
+    // Calculer le taux d'activité
+    $tauxActifs = $stats['total'] > 0 ? round(($stats['actifs'] / $stats['total']) * 100) : 0;
 @endphp
 
 {{-- Page Header --}}
@@ -30,12 +44,16 @@
             </p>
         </div>
         <div class="flex gap-3">
-            <x-button variant="secondary" icon="upload" size="md">
-                Importer (CSV/Excel)
-            </x-button>
-            <x-button variant="primary" icon="add" size="md">
-                Ajouter un Étudiant
-            </x-button>
+            <a href="{{ route('etudiants.import') }}">
+                <x-button variant="secondary" icon="upload" size="md">
+                    Importer (CSV/Excel)
+                </x-button>
+            </a>
+            <a href="{{ route('etudiants.create') }}">
+                <x-button variant="primary" icon="add" size="md">
+                    Ajouter un Étudiant
+                </x-button>
+            </a>
         </div>
     </div>
 </div>
@@ -44,7 +62,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
     <x-stat-card 
         title="Total Étudiants" 
-        value="{{ $stats['total'] ?? 1247 }}" 
+        value="{{ $stats['total'] }}" 
         icon="groups" 
         iconBg="teal"
         subtitle="Tous niveaux"
@@ -52,17 +70,17 @@
     
     <x-stat-card 
         title="Actifs" 
-        value="{{ $stats['actifs'] ?? 1198 }}" 
+        value="{{ $stats['actifs'] }}" 
         icon="person_check" 
         iconBg="green"
-        trend="up"
-        trendValue="96%"
+        trend="{{ $tauxActifs >= 50 ? 'up' : 'down' }}"
+        trendValue="{{ $tauxActifs }}%"
         subtitle="Inscrits cette année"
     />
     
     <x-stat-card 
         title="Nouveaux" 
-        value="{{ $stats['nouveaux'] ?? 312 }}" 
+        value="{{ $stats['nouveaux'] }}" 
         icon="person_add" 
         iconBg="blue"
         subtitle="Cette année"
@@ -70,7 +88,7 @@
     
     <x-stat-card 
         title="Moyenne Générale" 
-        value="{{ $stats['moyenne'] ??  '13.2' }}/20" 
+        value="{{ $stats['moyenne'] }}/20" 
         icon="trending_up" 
         iconBg="purple"
         subtitle="Tous étudiants"
@@ -84,7 +102,7 @@
             <x-input 
                 type="search"
                 name="search"
-                placeholder="Rechercher (nom, matricule... )"
+                placeholder="Rechercher (nom, matricule...)"
                 icon="search"
                 value="{{ request('search') }}"
                 class="md:col-span-2"
@@ -93,27 +111,14 @@
             <x-select 
                 name="filiere_id" 
                 label="Filière"
-                :options="[
-                    '' => 'Toutes les filières',
-                    1 => 'Génie Logiciel',
-                    2 => 'Big Data & IA',
-                    3 => 'Réseaux & Télécoms',
-                    4 => 'Systèmes Embarqués',
-                ]"
+                :options="$filiereOptions"
                 value="{{ request('filiere_id') }}"
             />
             
             <x-select 
                 name="niveau" 
                 label="Niveau"
-                :options="[
-                    '' => 'Tous les niveaux',
-                    'L1' => 'Licence 1',
-                    'L2' => 'Licence 2',
-                    'L3' => 'Licence 3',
-                    'M1' => 'Master 1',
-                    'M2' => 'Master 2',
-                ]"
+                :options="$niveauOptions"
                 value="{{ request('niveau') }}"
             />
             
@@ -121,7 +126,7 @@
                 <x-button type="submit" variant="secondary" size="md" icon="search" class="flex-1">
                     Rechercher
                 </x-button>
-                <a href="{{ route('etudiants.index') }}" class="px-3 py-2 text-sm text-[#4c669a] hover: text-[#0d121b] dark:hover:text-white transition">
+                <a href="{{ route('etudiants.index') }}" class="px-3 py-2 text-sm text-[#4c669a] hover:text-[#0d121b] dark:hover:text-white transition">
                     <span class="material-symbols-outlined">refresh</span>
                 </a>
             </div>
@@ -132,21 +137,9 @@
 {{-- Quick Actions --}}
 <div class="flex items-center justify-between mb-6">
     <div class="flex items-center gap-3">
-        <span class="text-sm text-[#4c669a] dark: text-gray-400">
-            <span class="font-bold text-[#135bec]">{{ $etudiants->total() ?? 1247 }}</span> étudiant(s)
+        <span class="text-sm text-[#4c669a] dark:text-gray-400">
+            <span class="font-bold text-[#135bec]">{{ $etudiants->total() }}</span> étudiant(s)
         </span>
-        <div class="h-4 w-px bg-[#e7ebf3] dark:bg-gray-700"></div>
-        <x-select 
-            name="per_page"
-            : options="[
-                '10' => '10 par page',
-                '25' => '25 par page',
-                '50' => '50 par page',
-                '100' => '100 par page',
-            ]"
-            size="sm"
-            class="w-32"
-        />
     </div>
     
     <div class="flex items-center gap-2">
@@ -154,7 +147,7 @@
             <span class="material-symbols-outlined text-[18px]">download</span>
             Exporter
         </button>
-        <button class="px-3 py-2 text-sm font-medium text-[#4c669a] hover:text-[#135bec] border border-[#e7ebf3] dark: border-gray-700 rounded-lg hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition flex items-center gap-1">
+        <button class="px-3 py-2 text-sm font-medium text-[#4c669a] hover:text-[#135bec] border border-[#e7ebf3] dark:border-gray-700 rounded-lg hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition flex items-center gap-1">
             <span class="material-symbols-outlined text-[18px]">print</span>
             Imprimer
         </button>
@@ -162,7 +155,7 @@
 </div>
 
 {{-- Table --}}
-<x-card : padding="false">
+<x-card :padding="false">
     <div class="overflow-x-auto">
         <table class="w-full text-sm">
             <thead class="bg-[#f8f9fc] dark:bg-gray-800/50 border-b border-[#e7ebf3] dark:border-gray-800">
@@ -181,26 +174,26 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#e7ebf3] dark:divide-gray-800">
-                @forelse($etudiants ?? [] as $etudiant)
+                @forelse($etudiants as $etudiant)
                     <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
                         <td class="px-4 py-3">
                             <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
                         </td>
                         <td class="px-4 py-3">
-                            <div class="size-10 rounded-full bg-cover bg-center" style="background-image: url('{{ $etudiant->photo_url ?? 'https://ui-avatars.com/api/?name='.urlencode($etudiant->nom_complet).'&background=135bec&color=fff' }}');"></div>
+                            <div class="size-10 rounded-full bg-cover bg-center" style="background-image: url('{{ $etudiant->photo_url ?? 'https://ui-avatars.com/api/?name='.urlencode($etudiant->nom_complet ?? $etudiant->prenom.' '.$etudiant->nom).'&background=135bec&color=fff' }}');"></div>
                         </td>
                         <td class="px-4 py-3">
                             <span class="font-mono text-[#135bec] font-medium">{{ $etudiant->matricule }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <p class="font-medium text-[#0d121b] dark:text-white">{{ $etudiant->nom_complet }}</p>
-                            <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $etudiant->email }}</p>
+                            <p class="font-medium text-[#0d121b] dark:text-white">{{ $etudiant->nom_complet ?? $etudiant->nom.' '.$etudiant->prenom }}</p>
+                            <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $etudiant->email ?? '-' }}</p>
                         </td>
                         <td class="px-4 py-3">
-                            <span class="text-[#4c669a] dark:text-gray-400">{{ $etudiant->filiere->nom }}</span>
+                            <span class="text-[#4c669a] dark:text-gray-400">{{ $etudiant->filiere?->nom ?? 'N/A' }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <x-badge variant="default">{{ $etudiant->niveau }}</x-badge>
+                            <x-badge variant="default">{{ $etudiant->niveau ?? '-' }}</x-badge>
                         </td>
                         <td class="px-4 py-3">
                             <span class="text-[#4c669a] dark:text-gray-400">{{ $etudiant->groupe ?? '-' }}</span>
@@ -219,80 +212,52 @@
                                 <a href="{{ route('etudiants.notes', $etudiant) }}" class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Notes">
                                     <span class="material-symbols-outlined text-[18px]">description</span>
                                 </a>
-                                <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                </button>
+                                <form action="{{ route('etudiants.destroy', $etudiant) }}" method="POST" class="inline" onsubmit="return confirm('Supprimer cet étudiant ?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </form>
                             </div>
                         </td>
                     </tr>
                 @empty
-                    {{-- Sample Data --}}
-                    @foreach([
-                        ['matricule' => '2023-0001', 'nom' => 'ALAMI', 'prenom' => 'Ahmed', 'email' => 'ahmed.alami@etudiant.ma', 'filiere' => 'Génie Logiciel', 'niveau' => 'L3', 'groupe' => 'A', 'tel' => '+212 6 12 34 56 78'],
-                        ['matricule' => '2023-0002', 'nom' => 'BENALI', 'prenom' => 'Fatima', 'email' => 'fatima.benali@etudiant.ma', 'filiere' => 'Génie Logiciel', 'niveau' => 'L3', 'groupe' => 'A', 'tel' => '+212 6 23 45 67 89'],
-                        ['matricule' => '2023-0003', 'nom' => 'CHAKIR', 'prenom' => 'Mohamed', 'email' => 'mohamed.chakir@etudiant.ma', 'filiere' => 'Génie Logiciel', 'niveau' => 'L3', 'groupe' => 'B', 'tel' => '+212 6 34 56 78 90'],
-                        ['matricule' => '2023-0004', 'nom' => 'IDRISSI', 'prenom' => 'Sara', 'email' => 'sara.idrissi@etudiant.ma', 'filiere' => 'Big Data & IA', 'niveau' => 'M1', 'groupe' => 'A', 'tel' => '+212 6 45 67 89 01'],
-                        ['matricule' => '2023-0005', 'nom' => 'MANSOURI', 'prenom' => 'Karim', 'email' => 'karim.mansouri@etudiant.ma', 'filiere' => 'Réseaux & Télécoms', 'niveau' => 'L3', 'groupe' => 'A', 'tel' => '+212 6 56 78 90 12'],
-                    ] as $sample)
-                        <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
-                            <td class="px-4 py-3">
-                                <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
-                            </td>
-                            <td class="px-4 py-3">
-                                <div class="size-10 rounded-full bg-cover bg-center" style="background-image: url('https://ui-avatars.com/api/?name={{ urlencode($sample['prenom'].' '.$sample['nom']) }}&background=135bec&color=fff');"></div>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="font-mono text-[#135bec] font-medium">{{ $sample['matricule'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <p class="font-medium text-[#0d121b] dark:text-white">{{ $sample['nom'] }} {{ $sample['prenom'] }}</p>
-                                <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $sample['email'] }}</p>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['filiere'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <x-badge variant="default">{{ $sample['niveau'] }}</x-badge>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['groupe'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['tel'] }}</span>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('etudiants.show', 1) }}" class="p-1.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 text-[#135bec] transition" title="Voir">
-                                        <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                    </a>
-                                    <a href="#" class="p-1.5 rounded hover:bg-purple-50 dark:hover:bg-purple-900/20 text-purple-600 transition" title="Modifier">
-                                        <span class="material-symbols-outlined text-[18px]">edit</span>
-                                    </a>
-                                    <a href="#" class="p-1.5 rounded hover:bg-green-50 dark:hover:bg-green-900/20 text-green-600 transition" title="Notes">
-                                        <span class="material-symbols-outlined text-[18px]">description</span>
-                                    </a>
-                                    <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                                    </button>
+                    <tr>
+                        <td colspan="9" class="px-4 py-12 text-center">
+                            <div class="flex flex-col items-center gap-3">
+                                <div class="size-16 rounded-full bg-[#f8f9fc] dark:bg-gray-800 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-3xl text-[#4c669a]">school</span>
                                 </div>
-                            </td>
-                        </tr>
-                    @endforeach
+                                <div>
+                                    <p class="text-[#0d121b] dark:text-white font-medium">Aucun étudiant trouvé</p>
+                                    <p class="text-sm text-[#4c669a] dark:text-gray-400">Ajoutez des étudiants ou modifiez vos filtres</p>
+                                </div>
+                                <a href="{{ route('etudiants.create') }}">
+                                    <x-button variant="primary" icon="add" size="sm">
+                                        Ajouter un étudiant
+                                    </x-button>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    {{-- Table Footer --}}
+    {{-- Table Footer with Pagination --}}
+    @if($etudiants->hasPages() || $etudiants->count() > 0)
     <div class="p-4 bg-[#f8f9fc] dark:bg-gray-800/50 border-t border-[#e7ebf3] dark:border-gray-800">
         <div class="flex items-center justify-between">
             <span class="text-sm text-[#4c669a] dark:text-gray-400">
-                Affichage de 1 à 5 sur {{ $stats['total'] ?? 1247 }} résultats
+                Affichage de {{ $etudiants->firstItem() ?? 0 }} à {{ $etudiants->lastItem() ?? 0 }} sur {{ $etudiants->total() }} résultats
             </span>
             <div class="flex items-center gap-2">
-                {{-- Pagination here --}}
+                {{ $etudiants->withQueryString()->links() }}
             </div>
         </div>
     </div>
+    @endif
 </x-card>
 @endsection

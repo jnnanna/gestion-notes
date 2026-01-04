@@ -51,6 +51,8 @@ class UtilisateurController extends Controller
             'actifs' => User::where('actif', true)->count(),
             'inactifs' => User::where('actif', false)->count(),
             'nouveaux_ce_mois' => User::whereMonth('created_at', now()->month)->count(),
+            'enseignants' => User::role('enseignant')->count(),
+            'admins' => User::role(['admin', 'super-admin'])->count(),
         ];
 
         return view('utilisateurs.index', compact('utilisateurs', 'roles', 'departements', 'stats'));

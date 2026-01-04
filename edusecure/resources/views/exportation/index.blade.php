@@ -9,6 +9,27 @@
             ['label' => 'Accueil', 'url' => route('dashboard')],
             ['label' => 'Exportation', 'url' => route('exportation.index')],
         ];
+        
+        // Construire les options dynamiques pour les selects
+        $anneeOptions = [];
+        foreach($anneesAcademiques ?? [] as $annee) {
+            $anneeOptions[$annee->id] = $annee->libelle;
+        }
+        
+        $semestreOptions = ['' => 'Tous les semestres'];
+        foreach($semestres ?? [] as $semestre) {
+            $semestreOptions[$semestre->id] = $semestre->code;
+        }
+        
+        $filiereOptions = ['' => 'Toutes les filières'];
+        foreach($filieres ?? [] as $filiere) {
+            $filiereOptions[$filiere->id] = $filiere->nom;
+        }
+        
+        $moduleOptions = ['' => 'Tous les modules'];
+        foreach($modules ?? [] as $module) {
+            $moduleOptions[$module->id] = $module->nom;
+        }
     @endphp
 
     {{-- Page Header --}}
@@ -219,46 +240,28 @@
                 <x-card title="Critères de Sélection" icon="filter_list">
                     <div class="space-y-4">
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <x-select name="annee_academique_id" label="Année Académique" required :options="[
-                                    1 => '2023-2024',
-                                    2 => '2024-2025',
-                                ]" x-model="form.annee_academique_id" />
+                            <x-select name="annee_academique_id" label="Année Académique" required 
+                                :options="$anneeOptions" 
+                                x-model="form.annee_academique_id" />
 
-                            <x-select name="semestre_id" label="Semestre" :options="[
-                                    '' => 'Tous les semestres',
-                                    1 => 'S1',
-                                    2 => 'S2',
-                                    3 => 'S3',
-                                    4 => 'S4',
-                                    5 => 'S5',
-                                    6 => 'S6',
-                                ]" x-model="form.semestre_id" />
+                            <x-select name="semestre_id" label="Semestre" 
+                                :options="$semestreOptions" 
+                                x-model="form.semestre_id" />
                         </div>
 
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <x-select name="filiere_id" label="Filière" :options="[
-                                    '' => 'Toutes les filières',
-                                    1 => 'Génie Logiciel',
-                                    2 => 'Big Data & IA',
-                                    3 => 'Réseaux & Télécoms',
-                                ]" x-model="form.filiere_id" />
+                            <x-select name="filiere_id" label="Filière" 
+                                :options="$filiereOptions" 
+                                x-model="form.filiere_id" />
 
-                            <x-select name="module_id" label="Module" x-show="form.type_document !== 'bulletin'" :options="[
-            '' => 'Tous les modules',
-            1 => 'Algorithmique',
-            2 => 'Bases de Données',
-            3 => 'Développement Web',
-        ]" x-model="form.module_id" />
+                            <x-select name="module_id" label="Module" x-show="form.type_document !== 'bulletin'" 
+                                :options="$moduleOptions" 
+                                x-model="form.module_id" />
                         </div>
 
                         {{-- Student Selection (for Bulletin) --}}
                         <div x-show="form.type_document === 'bulletin'" style="display: none;">
-                            <x-select name="etudiant_id" label="Étudiant" :options="[
-                                    '' => 'Sélectionner un étudiant...',
-                                    1 => 'ALAMI Ahmed (2023-0001)',
-                                    2 => 'BENALI Fatima (2023-0002)',
-                                    3 => 'CHAKIR Mohamed (2023-0003)',
-                                ]" />
+                            <x-select name="etudiant_id" label="Étudiant" id="etudiant_select" />
                         </div>
 
                         {{-- Date Range --}}

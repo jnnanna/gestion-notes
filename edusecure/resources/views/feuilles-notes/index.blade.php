@@ -9,6 +9,20 @@
         ['label' => 'Accueil', 'url' => route('dashboard')],
         ['label' => 'Feuilles de Notes', 'url' => route('feuilles-notes.index')],
     ];
+    
+    // Construire les options dynamiques
+    $filiereOptions = ['' => 'Toutes les filières'];
+    foreach($filieres ?? [] as $filiere) {
+        $filiereOptions[$filiere->id] = $filiere->nom;
+    }
+    
+    $anneeOptions = ['' => 'Toutes les années'];
+    foreach($annees ?? [] as $annee) {
+        $anneeOptions[$annee->id] = $annee->libelle;
+    }
+    
+    // Calculer le taux de validation
+    $tauxValidation = $stats['total'] > 0 ? round(($stats['validees'] / $stats['total']) * 100) : 0;
 @endphp
 
 {{-- Page Header --}}
@@ -46,7 +60,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
     <x-stat-card 
         title="Total Feuilles" 
-        value="{{ $stats['total'] ??  156 }}" 
+        value="{{ $stats['total'] }}" 
         icon="description" 
         iconBg="blue"
         subtitle="Toutes années"
@@ -54,17 +68,17 @@
     
     <x-stat-card 
         title="Validées" 
-        value="{{ $stats['validees'] ?? 142 }}" 
+        value="{{ $stats['validees'] }}" 
         icon="check_circle" 
         iconBg="green"
-        trend="up"
-        trendValue="91%"
+        trend="{{ $tauxValidation >= 50 ? 'up' : 'down' }}"
+        trendValue="{{ $tauxValidation }}%"
         subtitle="Taux validation"
     />
     
     <x-stat-card 
         title="En attente" 
-        value="{{ $stats['en_attente'] ?? 12 }}" 
+        value="{{ $stats['en_attente'] }}" 
         icon="pending_actions" 
         iconBg="orange"
         subtitle="À traiter"
@@ -72,7 +86,7 @@
     
     <x-stat-card 
         title="Verrouillées" 
-        value="{{ $stats['verrouillees'] ?? 98 }}" 
+        value="{{ $stats['verrouillees'] }}" 
         icon="lock" 
         iconBg="purple"
         subtitle="Finalisées"
@@ -108,23 +122,14 @@
             <x-select 
                 name="filiere_id" 
                 label="Filière"
-                :options="[
-                    '' => 'Toutes',
-                    1 => 'Génie Logiciel',
-                    2 => 'Big Data & IA',
-                    3 => 'Réseaux & Télécoms',
-                ]"
+                :options="$filiereOptions"
                 value="{{ request('filiere_id') }}"
             />
             
             <x-select 
                 name="annee_id" 
                 label="Année"
-                :options="[
-                    '' => 'Toutes',
-                    1 => '2023-2024',
-                    2 => '2024-2025',
-                ]"
+                :options="$anneeOptions"
                 value="{{ request('annee_id') }}"
             />
             
@@ -142,27 +147,38 @@
 
 {{-- Tabs --}}
 <div class="mb-6 border-b border-[#e7ebf3] dark:border-gray-800">
-    <div class="flex gap-8">
-        <a href="{{ route('feuilles-notes.index') }}" class="relative flex items-center gap-2 pb-4 text-sm font-bold text-[#135bec]">
+    <div class="flex gap-8 overflow-x-auto">
+        <a href="{{ route('feuilles-notes.index') }}" class="relative flex items-center gap-2 pb-4 text-sm font-bold {{ !request('statut') ? 'text-[#135bec]' : 'text-[#4c669a] dark:text-gray-400 hover:text-[#135bec]' }} whitespace-nowrap transition-colors">
             <span class="material-symbols-outlined">list</span>
             Toutes
-            <x-badge variant="default">{{ $stats['total'] ??  156 }}</x-badge>
-            <span class="absolute bottom-0 left-0 h-0.5 w-full bg-[#135bec]"></span>
+            <x-badge variant="default">{{ $stats['total'] }}</x-badge>
+            @if(!request('statut'))
+                <span class="absolute bottom-0 left-0 h-0.5 w-full bg-[#135bec]"></span>
+            @endif
         </a>
-        <a href="{{ route('feuilles-notes.index', ['statut' => 'soumis']) }}" class="group flex items-center gap-2 pb-4 text-sm font-medium text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
+        <a href="{{ route('feuilles-notes.index', ['statut' => 'soumis']) }}" class="relative group flex items-center gap-2 pb-4 text-sm font-medium {{ request('statut') === 'soumis' ? 'text-[#135bec] font-bold' : 'text-[#4c669a] dark:text-gray-400 hover:text-[#135bec]' }} whitespace-nowrap transition-colors">
             <span class="material-symbols-outlined group-hover:text-[#135bec]">pending_actions</span>
             En attente
-            <x-badge variant="warning">{{ $stats['en_attente'] ?? 12 }}</x-badge>
+            <x-badge variant="warning">{{ $stats['en_attente'] }}</x-badge>
+            @if(request('statut') === 'soumis')
+                <span class="absolute bottom-0 left-0 h-0.5 w-full bg-[#135bec]"></span>
+            @endif
         </a>
-        <a href="{{ route('feuilles-notes.index', ['statut' => 'valide']) }}" class="group flex items-center gap-2 pb-4 text-sm font-medium text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
+        <a href="{{ route('feuilles-notes.index', ['statut' => 'valide']) }}" class="relative group flex items-center gap-2 pb-4 text-sm font-medium {{ request('statut') === 'valide' ? 'text-[#135bec] font-bold' : 'text-[#4c669a] dark:text-gray-400 hover:text-[#135bec]' }} whitespace-nowrap transition-colors">
             <span class="material-symbols-outlined group-hover:text-[#135bec]">check_circle</span>
             Validées
-            <x-badge variant="success">{{ $stats['validees'] ?? 142 }}</x-badge>
+            <x-badge variant="success">{{ $stats['validees'] }}</x-badge>
+            @if(request('statut') === 'valide')
+                <span class="absolute bottom-0 left-0 h-0.5 w-full bg-[#135bec]"></span>
+            @endif
         </a>
-        <a href="{{ route('feuilles-notes.index', ['statut' => 'verrouille']) }}" class="group flex items-center gap-2 pb-4 text-sm font-medium text-[#4c669a] dark:text-gray-400 hover:text-[#135bec] transition-colors">
+        <a href="{{ route('feuilles-notes.index', ['statut' => 'verrouille']) }}" class="relative group flex items-center gap-2 pb-4 text-sm font-medium {{ request('statut') === 'verrouille' ? 'text-[#135bec] font-bold' : 'text-[#4c669a] dark:text-gray-400 hover:text-[#135bec]' }} whitespace-nowrap transition-colors">
             <span class="material-symbols-outlined group-hover:text-[#135bec]">lock</span>
             Verrouillées
-            <x-badge variant="default">{{ $stats['verrouillees'] ?? 98 }}</x-badge>
+            <x-badge variant="default">{{ $stats['verrouillees'] }}</x-badge>
+            @if(request('statut') === 'verrouille')
+                <span class="absolute bottom-0 left-0 h-0.5 w-full bg-[#135bec]"></span>
+            @endif
         </a>
     </div>
 </div>
@@ -187,7 +203,7 @@
                 </tr>
             </thead>
             <tbody class="divide-y divide-[#e7ebf3] dark:divide-gray-800">
-                @forelse($feuillesNotes ??  [] as $feuille)
+                @forelse($feuillesNotes as $feuille)
                     <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
                         <td class="px-4 py-3">
                             <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
@@ -196,24 +212,33 @@
                             <span class="font-mono text-[#135bec] font-medium">{{ $feuille->code }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <p class="font-medium text-[#0d121b] dark:text-white">{{ $feuille->module->nom }}</p>
-                            <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $feuille->module->code }}</p>
+                            <p class="font-medium text-[#0d121b] dark:text-white">{{ $feuille->module?->nom ?? 'N/A' }}</p>
+                            <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $feuille->module?->code ?? '' }}</p>
                         </td>
                         <td class="px-4 py-3">
-                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->module->filiere->nom }}</span>
+                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->module?->filiere?->nom ?? 'N/A' }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->enseignant->name }}</span>
+                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->enseignant?->name ?? 'N/A' }}</span>
                         </td>
                         <td class="px-4 py-3">
                             <span class="font-medium text-[#0d121b] dark:text-white">{{ $feuille->notes_count }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->date_examen?->format('d/m/Y') }}</span>
+                            <span class="text-[#4c669a] dark:text-gray-400">{{ $feuille->date_examen?->format('d/m/Y') ?? '-' }}</span>
                         </td>
                         <td class="px-4 py-3">
-                            <x-badge :variant="$feuille->statut->value === 'valide' ? 'success' : ($feuille->statut->value === 'soumis' ? 'warning' : ($feuille->statut->value === 'verrouille' ? 'default' : 'danger'))">
-                                {{ $feuille->statut->label() }}
+                            @php
+                                $badgeVariant = match($feuille->statut?->value ?? 'brouillon') {
+                                    'valide' => 'success',
+                                    'soumis' => 'warning',
+                                    'verrouille' => 'default',
+                                    'rejete' => 'danger',
+                                    default => 'secondary'
+                                };
+                            @endphp
+                            <x-badge :variant="$badgeVariant">
+                                {{ $feuille->statut?->label() ?? 'Brouillon' }}
                             </x-badge>
                         </td>
                         <td class="px-4 py-3 text-right">
@@ -224,79 +249,54 @@
                                 <a href="{{ route('feuilles-notes.historique', $feuille) }}" class="p-1.5 rounded hover:bg-purple-50 dark:hover:bg-purple-900/20 text-purple-600 transition" title="Historique">
                                     <span class="material-symbols-outlined text-[18px]">history</span>
                                 </a>
-                                <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                    <span class="material-symbols-outlined text-[18px]">delete</span>
-                                </button>
+                                @can('delete', $feuille)
+                                <form action="{{ route('feuilles-notes.destroy', $feuille) }}" method="POST" class="inline" onsubmit="return confirm('Supprimer cette feuille ?')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
+                                        <span class="material-symbols-outlined text-[18px]">delete</span>
+                                    </button>
+                                </form>
+                                @endcan
                             </div>
                         </td>
                     </tr>
                 @empty
-                    {{-- Sample Data --}}
-                    @foreach([
-                        ['code' => 'FN-2024-001', 'module' => 'Algorithmique Avancée', 'module_code' => 'INF-301', 'filiere' => 'Génie Logiciel - L3', 'enseignant' => 'Dr. Sarah Martin', 'etudiants' => 35, 'date' => '15/12/2024', 'statut' => 'valide'],
-                        ['code' => 'FN-2024-002', 'module' => 'Bases de Données', 'module_code' => 'INF-302', 'filiere' => 'Génie Logiciel - L3', 'enseignant' => 'Pr. Ahmed Benali', 'etudiants' => 32, 'date' => '14/12/2024', 'statut' => 'soumis'],
-                        ['code' => 'FN-2024-003', 'module' => 'Développement Web', 'module_code' => 'INF-304', 'filiere' => 'Génie Logiciel - L3', 'enseignant' => 'Dr. Marie Dubois', 'etudiants' => 38, 'date' => '13/12/2024', 'statut' => 'verrouille'],
-                        ['code' => 'FN-2024-004', 'module' => 'Machine Learning', 'module_code' => 'BD-502', 'filiere' => 'Big Data & IA - M1', 'enseignant' => 'Pr. Karim El Amrani', 'etudiants' => 28, 'date' => '12/12/2024', 'statut' => 'valide'],
-                        ['code' => 'FN-2024-005', 'module' => 'Réseaux & Sécurité', 'module_code' => 'RT-401', 'filiere' => 'Réseaux & Télécoms - L3', 'enseignant' => 'Dr. Hassan Idrissi', 'etudiants' => 30, 'date' => '11/12/2024', 'statut' => 'valide'],
-                    ] as $sample)
-                        <tr class="hover:bg-[#f8f9fc] dark:hover:bg-gray-800/50 transition">
-                            <td class="px-4 py-3">
-                                <input type="checkbox" class="rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]">
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="font-mono text-[#135bec] font-medium">{{ $sample['code'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <p class="font-medium text-[#0d121b] dark:text-white">{{ $sample['module'] }}</p>
-                                <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $sample['module_code'] }}</p>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['filiere'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['enseignant'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="font-medium text-[#0d121b] dark:text-white">{{ $sample['etudiants'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="text-[#4c669a] dark:text-gray-400">{{ $sample['date'] }}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <x-badge :variant="$sample['statut'] === 'valide' ? 'success' : ($sample['statut'] === 'soumis' ? 'warning' : 'default')">
-                                    {{ ucfirst($sample['statut']) }}
-                                </x-badge>
-                            </td>
-                            <td class="px-4 py-3 text-right">
-                                <div class="flex items-center justify-end gap-1">
-                                    <a href="{{ route('feuilles-notes.show', 1) }}" class="p-1.5 rounded hover:bg-blue-50 dark:hover:bg-blue-900/20 text-[#135bec] transition" title="Voir">
-                                        <span class="material-symbols-outlined text-[18px]">visibility</span>
-                                    </a>
-                                    <a href="{{ route('feuilles-notes.historique', 1) }}" class="p-1.5 rounded hover:bg-purple-50 dark:hover:bg-purple-900/20 text-purple-600 transition" title="Historique">
-                                        <span class="material-symbols-outlined text-[18px]">history</span>
-                                    </a>
-                                    <button class="p-1.5 rounded hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition" title="Supprimer">
-                                        <span class="material-symbols-outlined text-[18px]">delete</span>
-                                    </button>
+                    <tr>
+                        <td colspan="9" class="px-4 py-12 text-center">
+                            <div class="flex flex-col items-center gap-3">
+                                <div class="size-16 rounded-full bg-[#f8f9fc] dark:bg-gray-800 flex items-center justify-center">
+                                    <span class="material-symbols-outlined text-3xl text-[#4c669a]">description</span>
                                 </div>
-                            </td>
-                        </tr>
-                    @endforeach
+                                <div>
+                                    <p class="text-[#0d121b] dark:text-white font-medium">Aucune feuille de notes</p>
+                                    <p class="text-sm text-[#4c669a] dark:text-gray-400">Importez des feuilles pour commencer</p>
+                                </div>
+                                <a href="{{ route('importation.index') }}">
+                                    <x-button variant="primary" icon="add" size="sm">
+                                        Nouvelle Importation
+                                    </x-button>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
 
-    {{-- Table Footer --}}
+    {{-- Table Footer with Pagination --}}
+    @if($feuillesNotes->hasPages() || $feuillesNotes->count() > 0)
     <div class="p-4 bg-[#f8f9fc] dark:bg-gray-800/50 border-t border-[#e7ebf3] dark:border-gray-800">
         <div class="flex items-center justify-between">
             <span class="text-sm text-[#4c669a] dark:text-gray-400">
-                Affichage de 1 à 5 sur {{ $stats['total'] ??  156 }} résultats
+                Affichage de {{ $feuillesNotes->firstItem() ?? 0 }} à {{ $feuillesNotes->lastItem() ?? 0 }} sur {{ $feuillesNotes->total() }} résultats
             </span>
             <div class="flex items-center gap-2">
-                {{-- Pagination here --}}
+                {{ $feuillesNotes->withQueryString()->links() }}
             </div>
         </div>
     </div>
+    @endif
 </x-card>
 @endsection

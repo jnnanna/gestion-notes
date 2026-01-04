@@ -66,7 +66,12 @@ class ValidationController extends Controller
             'temps_moyen' => $this->calculerTempsMoyenValidation(),
         ];
 
-        return view('validation.index', compact('feuillesEnAttente', 'stats', 'tab'));
+        // Données pour les filtres
+        $filieres = \App\Models\Filiere::active()->orderBy('nom')->get();
+        $modules = \App\Models\Module::with('filiere')->orderBy('nom')->get();
+        $enseignants = \App\Models\User::role('enseignant')->orderBy('name')->get();
+
+        return view('validation.index', compact('feuillesEnAttente', 'stats', 'tab', 'filieres', 'modules', 'enseignants'));
     }
 
     /**

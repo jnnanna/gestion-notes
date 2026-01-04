@@ -32,7 +32,7 @@
             <div class="flex items-center justify-between mb-4">
                 <span class="material-symbols-outlined text-4xl opacity-80">trending_up</span>
                 <div class="text-right">
-                    <span class="text-4xl font-bold">{{ $stats['taux_global'] ?? '78' }}%</span>
+                    <span class="text-4xl font-bold">{{ $stats['taux_global'] }}%</span>
                     <span class="text-sm opacity-80 block">Taux Global</span>
                 </div>
             </div>
@@ -40,8 +40,8 @@
                 <div class="flex items-center justify-between text-sm">
                     <span class="opacity-80">vs année précédente</span>
                     <span class="flex items-center gap-1">
-                        <span class="material-symbols-outlined text-sm">arrow_upward</span>
-                        +{{ $stats['evolution'] ?? '3.2' }}%
+                        <span class="material-symbols-outlined text-sm">{{ $stats['evolution'] >= 0 ? 'arrow_upward' : 'arrow_downward' }}</span>
+                        {{ $stats['evolution'] >= 0 ? '+' : '' }}{{ $stats['evolution'] }}%
                     </span>
                 </div>
             </div>
@@ -53,12 +53,12 @@
                     <span class="material-symbols-outlined text-blue-600 dark:text-blue-400">groups</span>
                 </div>
                 <div>
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $stats['nb_admis'] ?? '982' }}</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $stats['nb_admis'] }}</p>
                     <p class="text-sm text-gray-500">Étudiants Admis</p>
                 </div>
             </div>
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div class="h-2 rounded-full bg-green-500" style="width: {{ $stats['taux_global'] ?? 78 }}%"></div>
+                <div class="h-2 rounded-full bg-green-500" style="width: {{ $stats['taux_global'] }}%"></div>
             </div>
         </div>
 
@@ -68,12 +68,12 @@
                     <span class="material-symbols-outlined text-red-600 dark:text-red-400">person_off</span>
                 </div>
                 <div>
-                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $stats['nb_ajournes'] ?? '278' }}</p>
+                    <p class="text-2xl font-bold text-gray-900 dark:text-white">{{ $stats['nb_ajournes'] }}</p>
                     <p class="text-sm text-gray-500">Étudiants Ajournés</p>
                 </div>
             </div>
             <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
-                <div class="h-2 rounded-full bg-red-500" style="width: {{ 100 - ($stats['taux_global'] ?? 78) }}%"></div>
+                <div class="h-2 rounded-full bg-red-500" style="width: {{ 100 - $stats['taux_global'] }}%"></div>
             </div>
         </div>
     </div>
@@ -81,7 +81,7 @@
     {{-- Taux par Filière --}}
     <x-card title="Taux de Réussite par Filière" icon="school">
         <div class="space-y-4">
-            @forelse($taux_filieres ?? [] as $data)
+            @forelse($taux_filieres as $data)
             <div class="flex items-center gap-4 p-4 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
                 <div class="flex-1">
                     <div class="flex items-center justify-between mb-2">
@@ -124,7 +124,7 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
-                    @forelse($historique ?? [] as $data)
+                    @forelse($historique as $data)
                     <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
                         <td class="py-3 px-4 font-medium text-gray-900 dark:text-white">{{ $data['annee'] }}</td>
                         <td class="py-3 px-4 text-center text-gray-600 dark:text-gray-400">{{ $data['inscrits'] }}</td>
@@ -157,11 +157,11 @@
         <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
             @php
                 $mentions = [
-                    ['label' => 'Très Bien', 'color' => 'green', 'icon' => 'star', 'count' => $stats['mention_tb'] ?? 45],
-                    ['label' => 'Bien', 'color' => 'blue', 'icon' => 'thumb_up', 'count' => $stats['mention_b'] ?? 128],
-                    ['label' => 'Assez Bien', 'color' => 'purple', 'icon' => 'sentiment_satisfied', 'count' => $stats['mention_ab'] ?? 312],
-                    ['label' => 'Passable', 'color' => 'yellow', 'icon' => 'check_circle', 'count' => $stats['mention_p'] ?? 497],
-                    ['label' => 'Insuffisant', 'color' => 'red', 'icon' => 'cancel', 'count' => $stats['mention_i'] ?? 278],
+                    ['label' => 'Très Bien', 'color' => 'green', 'icon' => 'star', 'count' => $stats['mention_tb']],
+                    ['label' => 'Bien', 'color' => 'blue', 'icon' => 'thumb_up', 'count' => $stats['mention_b']],
+                    ['label' => 'Assez Bien', 'color' => 'purple', 'icon' => 'sentiment_satisfied', 'count' => $stats['mention_ab']],
+                    ['label' => 'Passable', 'color' => 'yellow', 'icon' => 'check_circle', 'count' => $stats['mention_p']],
+                    ['label' => 'Insuffisant', 'color' => 'red', 'icon' => 'cancel', 'count' => $stats['mention_i']],
                 ];
             @endphp
             @foreach($mentions as $mention)

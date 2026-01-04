@@ -22,7 +22,12 @@ class NotificationController extends Controller
             ->notifications()
             ->paginate(20);
 
-        return view('notifications.index', compact('notifications'));
+        $stats = [
+            'total' => $user->notifications()->count(),
+            'non_lues' => $user->unreadNotifications()->count(),
+        ];
+
+        return view('notifications.index', compact('notifications', 'stats'));
     }
 
     /**
@@ -37,7 +42,12 @@ class NotificationController extends Controller
             ->unreadNotifications()
             ->paginate(20);
 
-        return view('notifications.index', compact('notifications'));
+        $stats = [
+            'total' => $user->notifications()->count(),
+            'non_lues' => $user->unreadNotifications()->count(),
+        ];
+
+        return view('notifications.index', compact('notifications', 'stats'));
     }
 
     /**

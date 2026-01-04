@@ -132,14 +132,16 @@
                                 icon="phone"
                             />
                             
+                            @php
+                                $deptOptions = ['' => 'Sélectionner...'];
+                                foreach($departements as $dept) {
+                                    $deptOptions[$dept->id] = $dept->nom;
+                                }
+                            @endphp
                             <x-select 
                                 name="departement_id"
                                 label="Département"
-                                :options="[
-                                    1 => 'Informatique',
-                                    2 => 'Mathématiques',
-                                    3 => 'Physique',
-                                ]"
+                                :options="$deptOptions"
                                 value="{{ auth()->user()->departement_id }}"
                             />
                         </div>

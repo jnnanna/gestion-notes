@@ -36,7 +36,7 @@
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
     <x-stat-card 
         title="Total Archives" 
-        value="{{ $stats['total'] ??  156 }}" 
+        value="{{ $stats['total'] }}" 
         icon="archive" 
         iconBg="slate"
         subtitle="Tous documents"
@@ -44,23 +44,23 @@
     
     <x-stat-card 
         title="Feuilles de Notes" 
-        value="{{ $stats['feuilles'] ?? 98 }}" 
+        value="{{ $stats['feuilles'] }}" 
         icon="description" 
         iconBg="blue"
         subtitle="Archivées"
     />
     
     <x-stat-card 
-        title="Années Clôturées" 
-        value="{{ $stats['annees'] ?? 3 }}" 
-        icon="event" 
+        title="Exports" 
+        value="{{ $stats['exports'] }}" 
+        icon="download" 
         iconBg="purple"
         subtitle="Disponibles"
     />
     
     <x-stat-card 
         title="Espace Utilisé" 
-        value="{{ $stats['espace'] ?? '2.4' }}GB" 
+        value="{{ $stats['taille_totale'] }}" 
         icon="storage" 
         iconBg="orange"
         subtitle="Stockage"
@@ -69,24 +69,27 @@
 
 {{-- Filters --}}
 <div class="bg-white dark:bg-[#1a2234] border border-[#e7ebf3] dark:border-gray-800 rounded-xl p-5 shadow-sm mb-6">
-    <form method="GET" action="{{ route('archives.recherche') }}">
+    <form method="GET" action="{{ route('archives.index') }}">
         <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <x-input 
                 type="search"
                 name="search"
                 placeholder="Rechercher..."
                 icon="search"
+                value="{{ request('search') }}"
             />
             
+            @php
+                $anneeOptions = ['' => 'Toutes'];
+                foreach($anneesAcademiques as $annee) {
+                    $anneeOptions[$annee->id] = $annee->libelle ?? $annee->annee;
+                }
+            @endphp
             <x-select 
-                name="annee" 
+                name="annee_academique_id" 
                 label="Année Académique"
-                :options="[
-                    '' => 'Toutes',
-                    '2023-2024' => '2023-2024',
-                    '2022-2023' => '2022-2023',
-                    '2021-2022' => '2021-2022',
-                ]"
+                :options="$anneeOptions"
+                value="{{ request('annee_academique_id') }}"
             />
             
             <x-select 
@@ -95,9 +98,11 @@
                 :options="[
                     '' => 'Tous types',
                     'feuille_note' => 'Feuille de Notes',
+                    'export' => 'Export',
                     'releve' => 'Relevé',
                     'pv' => 'PV',
                 ]"
+                value="{{ request('type') }}"
             />
             
             <div class="flex items-end">
@@ -111,12 +116,8 @@
 
 {{-- Archives List --}}
 <div class="space-y-4">
-    @foreach([
-        ['annee' => '2023-2024', 'type' => 'Feuilles de Notes', 'count' => 45, 'size' => '890 MB', 'date' => '30/06/2024'],
-        ['annee' => '2022-2023', 'type' => 'Feuilles de Notes', 'count' => 42, 'size' => '856 MB', 'date' => '30/06/2023'],
-        ['annee' => '2021-2022', 'type' => 'Feuilles de Notes', 'count' => 38, 'size' => '780 MB', 'date' => '30/06/2022'],
-    ] as $archive)
-        <x-card : padding="false">
+    @forelse($archives as $archive)
+        <x-card :padding="false">
             <div class="p-6">
                 <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                     <div class="flex items-start gap-4 flex-1">
@@ -125,38 +126,53 @@
                         </div>
                         
                         <div class="flex-1">
-                            <h3 class="text-xl font-black text-[#0d121b] dark: text-white mb-2">
-                                {{ $archive['annee'] }} - {{ $archive['type'] }}
+                            <h3 class="text-xl font-black text-[#0d121b] dark:text-white mb-2">
+                                {{ $archive->nom }}
                             </h3>
                             
-                            <div class="flex flex-wrap items-center gap-4 text-sm text-[#4c669a] dark: text-gray-400">
-                                <span class="flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[16px]">description</span>
-                                    {{ $archive['count'] }} documents
-                                </span>
-                                <span class="flex items-center gap-1">
-                                    <span class="material-symbols-outlined text-[16px]">data_usage</span>
-                                    {{ $archive['size'] }}
-                                </span>
+                            <div class="flex flex-wrap items-center gap-4 text-sm text-[#4c669a] dark:text-gray-400">
                                 <span class="flex items-center gap-1">
                                     <span class="material-symbols-outlined text-[16px]">calendar_today</span>
-                                    Archivé le {{ $archive['date'] }}
+                                    {{ $archive->anneeAcademique?->libelle ?? 'N/A' }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">category</span>
+                                    {{ ucfirst($archive->type) }}
+                                </span>
+                                <span class="flex items-center gap-1">
+                                    <span class="material-symbols-outlined text-[16px]">schedule</span>
+                                    Archivé {{ $archive->created_at->diffForHumans() }}
                                 </span>
                             </div>
                         </div>
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <a href="{{ route('archives.show', 1) }}" class="px-4 py-2 rounded-lg bg-[#135bec] text-white text-sm font-medium hover:bg-[#0f4bc4] transition">
+                        <a href="{{ route('archives.show', $archive) }}" class="px-4 py-2 rounded-lg bg-[#135bec] text-white text-sm font-medium hover:bg-[#0f4bc4] transition">
                             Consulter
                         </a>
-                        <button class="p-2 rounded-lg border border-[#e7ebf3] dark:border-gray-700 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition">
+                        <a href="{{ route('archives.telecharger', $archive) }}" class="p-2 rounded-lg border border-[#e7ebf3] dark:border-gray-700 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition">
                             <span class="material-symbols-outlined text-[20px]">download</span>
-                        </button>
+                        </a>
                     </div>
                 </div>
             </div>
         </x-card>
-    @endforeach
+    @empty
+        <x-card>
+            <div class="flex flex-col items-center justify-center py-12">
+                <span class="material-symbols-outlined text-6xl text-gray-300 dark:text-gray-600 mb-4">archive</span>
+                <p class="text-[#4c669a] dark:text-gray-400 text-lg mb-2">Aucune archive trouvée</p>
+                <p class="text-sm text-[#4c669a] dark:text-gray-500">Les données archivées des années précédentes apparaîtront ici.</p>
+            </div>
+        </x-card>
+    @endforelse
 </div>
+
+{{-- Pagination --}}
+@if($archives->hasPages())
+<div class="mt-6">
+    {{ $archives->withQueryString()->links() }}
+</div>
+@endif
 @endsection
