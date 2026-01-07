@@ -281,24 +281,29 @@
         </x-card>
 
         {{-- Recent Imports --}}
+        @php use App\Enums\StatutImportation; @endphp
+
         <x-card title="Importations Récentes">
-            <div class="space-y-3">
-                @foreach([
-                    ['module' => 'Algorithmique', 'time' => 'Il y a 2h', 'status' => 'success'],
-                    ['module' => 'Bases de Données', 'time' => 'Il y a 5h', 'status' => 'success'],
-                    ['module' => 'Réseaux', 'time' => 'Hier', 'status' => 'warning'],
-                ] as $import)
-                    <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition cursor-pointer">
-                        <div class="size-8 rounded bg-{{ $import['status'] === 'success' ? 'green' : 'orange' }}-100 dark:bg-{{ $import['status'] === 'success' ? 'green' :  'orange' }}-900/30 text-{{ $import['status'] === 'success' ?  'green' : 'orange' }}-600 flex items-center justify-center flex-shrink-0">
-                            <span class="material-symbols-outlined text-[18px]">{{ $import['status'] === 'success' ? 'check' : 'pending' }}</span>
-                        </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-medium text-[#0d121b] dark:text-white truncate">{{ $import['module'] }}</p>
-                            <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $import['time'] }}</p>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
+          <div class="space-y-3">
+            @forelse($recentImportations as $imp)
+              @php
+                $ok = in_array($imp->statut, [StatutImportation::COMPLETE, StatutImportation::TERMINE], true);
+              @endphp
+              <div class="flex items-center gap-3 p-3 rounded-lg hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition cursor-pointer">
+                <div class="size-8 rounded bg-{{ $ok ? 'green' : 'orange' }}-100 dark:bg-{{ $ok ? 'green' : 'orange' }}-900/30 text-{{ $ok ? 'green' : 'orange' }}-600 flex items-center justify-center flex-shrink-0">
+                  <span class="material-symbols-outlined text-[18px]">{{ $ok ? 'check' : 'pending' }}</span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <p class="text-sm font-medium text-[#0d121b] dark:text-white truncate">
+                    {{ $imp->module->nom ?? ('Importation #' . $imp->id) }}
+                  </p>
+                  <p class="text-xs text-[#4c669a] dark:text-gray-400">{{ $imp->created_at?->diffForHumans() }}</p>
+                </div>
+              </div>
+            @empty
+              <p class="text-sm text-[#4c669a] dark:text-gray-400 text-center py-4">Aucune importation récente.</p>
+            @endforelse
+          </div>
         </x-card>
 
         {{-- Help Card --}}

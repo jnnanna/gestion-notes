@@ -30,10 +30,17 @@ class ImportationController extends Controller
         $stats = [
             'aujourdhui' => Importation::whereDate('created_at', today())->count(),
             'en_cours' => Importation::enCours()->count(),
-            'cette_semaine' => Importation::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'ce_mois' => Importation::whereYear('created_at', now()->year)
+                ->whereMonth('created_at', now()->month)
+                ->count(),
         ];
 
-        return view('importation.index', compact('stats'));
+        $recentImportations = Importation::with('module')
+            ->latest()
+            ->take(5)
+            ->get();
+
+        return view('importation.index', compact('stats', 'recentImportations'));
     }
 
     /**
@@ -352,7 +359,7 @@ class ImportationController extends Controller
         /** @var \App\Models\User $user */
         $user = Auth::user();
         
-        if ($importation->user_id !== Auth::id() && !$user->hasRole(['super-admin', 'gestionnaire'])) {
+        if ($importation->user_id !== Auth::id() && !$user->hasAnyRole(['super-admin', 'gestionnaire'])) {
             abort(403, 'Accès non autorisé à cette importation.');
         }
     }

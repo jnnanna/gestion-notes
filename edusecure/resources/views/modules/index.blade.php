@@ -98,10 +98,42 @@
         </div>
     </div>
 
+    @php
+        $semestreOptions = collect($semestres ?? [])->pluck('code', 'id')->toArray();
+        $filiereOptions = collect($filieres ?? [])->pluck('nom', 'id')->toArray();
+    @endphp
+
     {{-- Dashboard Split View --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {{-- Left Column: Data Table (8 cols) --}}
-        <div class="lg:col-span-8 flex flex-col gap-4">
+    <div
+        x-data="{
+            panelOpen: false,
+            emptySelected() {
+                return {
+                    id: null,
+                    code: '',
+                    nom: '',
+                    semestre_id: '',
+                    filiere_id: '',
+                    responsable_id: null,
+                    responsable_name: '',
+                    actif: false,
+                }
+            },
+            selected: null,
+            init() { this.selected = this.emptySelected() },
+            selectModule(module) {
+                this.selected = Object.assign(this.emptySelected(), module)
+                this.panelOpen = true
+            },
+            closePanel() {
+                this.panelOpen = false
+                this.selected = this.emptySelected()
+            }
+        }"
+        class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+    >
+         {{-- Left Column: Data Table (8 cols) --}}
+         <div class="lg:col-span-8 flex flex-col gap-4">
             {{-- Toolbar --}}
             <div class="flex flex-wrap items-center justify-between gap-4 p-1 rounded-xl">
                 <label class="relative flex-1 min-w-[280px]">
@@ -144,22 +176,37 @@
                         </thead>
                         <tbody class="divide-y divide-[#e7ebf3] dark:divide-gray-800">
                             @forelse($modules as $module)
-                                <tr
-                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 {{ $loop->first ? 'border-l-[#135bec] bg-[#135bec]/5' : 'border-l-transparent' }} hover:border-l-[#135bec]">
-                                    <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">
-                                        {{ $module->code }}
-                                    </td>
-                                    <td class="px-6 py-4">
-                                        <div class="flex flex-col">
+                                @php
+                                    $modulePayload = [
+                                        'id' => $module->id,
+                                        'code' => $module->code,
+                                        'nom' => $module->nom,
+                                        'semestre_id' => $module->semestre_id,
+                                        'filiere_id' => $module->filiere_id,
+                                        'responsable_id' => $module->responsable_id,
+                                        'responsable_name' => $module->responsable?->name ?? '',
+                                        'actif' => (bool) $module->actif,
+                                    ];
+                                @endphp
+                                 <tr
+                                    @click="selectModule(@js($modulePayload))"
+                                    class="group hover:bg-[#135bec]/5 transition-colors cursor-pointer border-l-4 border-l-transparent hover:border-l-[#135bec]"
+                                    :class="selected.id === {{ $module->id }} ? 'border-l-[#135bec] bg-[#135bec]/5' : ''"
+                                 >
+                                     <td class="px-6 py-4 font-mono font-medium text-[#4c669a] dark:text-gray-400">
+                                         {{ $module->code }}
+                                     </td>
+                                     <td class="px-6 py-4">
+                                         <div class="flex flex-col">
                                             <span class="font-bold text-[#0d121b] dark:text-white">
                                                 {{ $module->nom }}
                                             </span>
                                             <span class="text-xs text-[#4c669a] dark:text-gray-400">
                                                 {{ $module->filiere?->nom ?? 'Non assigné' }}
                                             </span>
-                                        </div>
-                                    </td>
-                                    <td class="px-6 py-4">
+                                         </div>
+                                     </td>
+                                     <td class="px-6 py-4">
                                         @if($module->responsable)
                                             <div class="flex items-center gap-2">
                                                 <div class="size-6 rounded-full bg-cover bg-center"
@@ -175,31 +222,31 @@
                                                 <span class="font-medium text-[#4c669a] dark:text-gray-400 italic">Non assigné</span>
                                             </div>
                                         @endif
-                                    </td>
-                                    <td class="px-6 py-4">
+                                     </td>
+                                     <td class="px-6 py-4">
                                         <x-badge variant="default">
                                             {{ $module->semestre?->code ?? '-' }}
                                         </x-badge>
-                                    </td>
-                                    <td class="px-6 py-4">
+                                     </td>
+                                     <td class="px-6 py-4">
                                         @if($module->actif)
                                             <x-badge variant="success" dot>Actif</x-badge>
                                         @else
                                             <x-badge variant="default" dot>Archivé</x-badge>
                                         @endif
-                                    </td>
-                                    <td class="px-6 py-4 text-right">
-                                        <div class="flex items-center justify-end gap-1">
-                                            <a href="{{ route('modules.show', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
+                                     </td>
+                                     <td class="px-6 py-4 text-right">
+                                         <div class="flex items-center justify-end gap-1">
+                                            <a @click.stop href="{{ route('modules.show', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
                                                 <span class="material-symbols-outlined text-[18px]">visibility</span>
                                             </a>
-                                            <a href="{{ route('modules.edit', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
+                                            <a @click.stop href="{{ route('modules.edit', $module) }}" class="p-1 text-[#4c669a] hover:text-[#135bec] transition-colors">
                                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                                             </a>
-                                        </div>
-                                    </td>
-                                </tr>
-                            @empty
+                                         </div>
+                                     </td>
+                                 </tr>
+                             @empty
                                 <tr>
                                     <td colspan="6" class="px-6 py-12 text-center">
                                         <div class="flex flex-col items-center gap-3">
@@ -214,7 +261,6 @@
                                     </td>
                                 </tr>
                             @endforelse
-                                </tr>
                         </tbody>
                     </table>
                 </div>
@@ -243,87 +289,105 @@
                 <div class="flex items-center justify-between border-b border-[#e7ebf3] dark:border-gray-800 px-6 py-4">
                     <div>
                         <h3 class="font-bold text-[#0d121b] dark:text-white">Détails du Module</h3>
-                        <p class="text-xs text-[#4c669a] dark:text-gray-400">Modification de INF-204</p>
+                        <p class="text-xs text-[#4c669a] dark:text-gray-400"
+                           x-text="panelOpen ? ('Modification de ' + selected.code) : 'Cliquez sur un module à gauche'"></p>
                     </div>
                     <div class="flex gap-1">
-                        <button
-                            class="rounded-md p-1.5 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 hover:text-red-500 transition-colors"
-                            title="Supprimer">
-                            <span class="material-symbols-outlined text-[20px]">delete</span>
-                        </button>
-                        <button
-                            class="rounded-md p-1.5 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition-colors"
-                            title="Fermer">
-                            <span class="material-symbols-outlined text-[20px]">close</span>
-                        </button>
-                    </div>
+                        <form x-show="panelOpen" x-cloak
+                              method="POST"
+                              :action="'{{ url('modules') }}/' + selected.id"
+                              @submit.prevent="if (confirm('Supprimer ce module ?')) $event.target.submit()">
+                            @csrf
+                            @method('DELETE')
+                            <button
+                                class="rounded-md p-1.5 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 hover:text-red-500 transition-colors"
+                                title="Supprimer"
+                                type="submit">
+                                <span class="material-symbols-outlined text-[20px]">delete</span>
+                            </button>
+                        </form>
+                        <button type="button"
+                             class="rounded-md p-1.5 text-[#4c669a] hover:bg-[#f8f9fc] dark:hover:bg-gray-800 transition-colors"
+                            title="Fermer"
+                            @click="closePanel()">
+                             <span class="material-symbols-outlined text-[20px]">close</span>
+                         </button>
+                     </div>
+                 </div>
+
+                 {{-- Form Body --}}
+                 <div class="p-6" x-show="!panelOpen" x-cloak>
+                    <p class="text-sm text-[#4c669a] dark:text-gray-400">
+                        Sélectionnez un module dans le tableau pour afficher ses détails.
+                    </p>
                 </div>
 
-                {{-- Form Body --}}
-                <form method="POST" action="#" class="p-6 space-y-5">
-                    @csrf
-                    @method('PUT')
+                <form x-show="panelOpen" x-cloak
+                      method="POST"
+                      :action="'{{ url('modules') }}/' + selected.id"
+                      class="p-6 space-y-5">
+                     @csrf
+                     @method('PUT')
 
-                    <div class="grid grid-cols-2 gap-4">
-                        <x-input name="code" label="Code" value="INF-204" required />
+                     <div class="grid grid-cols-2 gap-4">
+                        <x-input name="code" label="Code" required x-model="selected.code" />
+                        <x-select name="semestre_id" label="Semestre"
+                                  :options="['' => 'Sélectionner…'] + $semestreOptions"
+                                  required x-model="selected.semestre_id" />
+                     </div>
 
-                        <x-select name="semestre_id" label="Semestre" :options="[
-                                1 => 'Semestre 1',
-                                2 => 'Semestre 2',
-                                3 => 'Semestre 3',
-                                4 => 'Semestre 4',
-                            ]" :selected="3" required />
-                    </div>
+                     <x-input name="nom" label="Intitulé du Module" required x-model="selected.nom" />
 
-                    <x-input name="nom" label="Intitulé du Module" value="Bases de Données Relationnelles" required />
+                     <x-select name="filiere_id" label="Filière de rattachement"
+                              :options="['' => 'Sélectionner…'] + $filiereOptions"
+                              required x-model="selected.filiere_id" />
 
-                    <x-select name="filiere_id" label="Filière de rattachement" :options="[
-            1 => 'Génie Logiciel',
-            2 => 'Réseaux & Télécoms',
-            3 => 'Data Science',
-        ]" :selected="1" required />
+                     {{-- Responsable --}}
+                     <div class="space-y-1.5">
+                         <label
+                             class="text-xs font-bold text-[#4c669a] dark:text-gray-400 uppercase tracking-wide">Responsable</label>
+                         <div
+                             class="flex items-center gap-2 rounded-lg border border-[#e7ebf3] dark:border-gray-700 bg-[#f8f9fc] dark:bg-gray-800 p-2">
+                            <input type="hidden" name="responsable_id" x-bind:value="selected.responsable_id" />
 
-                    {{-- Responsable --}}
-                    <div class="space-y-1.5">
-                        <label
-                            class="text-xs font-bold text-[#4c669a] dark:text-gray-400 uppercase tracking-wide">Responsable</label>
-                        <div
-                            class="flex items-center gap-2 rounded-lg border border-[#e7ebf3] dark:border-gray-700 bg-[#f8f9fc] dark:bg-gray-800 p-2">
                             <div class="size-8 rounded-full bg-cover bg-center"
-                                style="background-image: url('https://ui-avatars.com/api/?name=Pr+Mansouri&background=135bec&color=fff');">
-                            </div>
-                            <div class="flex-1 min-w-0">
-                                <p class="truncate text-sm font-bold text-[#0d121b] dark:text-white">Pr. Mansouri Ahmed</p>
-                                <p class="truncate text-xs text-[#4c669a]">Dépt. Informatique</p>
-                            </div>
-                            <button type="button"
-                                class="text-[#135bec] hover:text-[#0f4bc4] text-sm font-medium px-2">Changer</button>
-                        </div>
-                    </div>
+                                 x-show="selected.responsable_name"
+                                 x-cloak
+                                 :style="'background-image: url(https://ui-avatars.com/api/?name=' + encodeURIComponent(selected.responsable_name) + '&background=135bec&color=fff)'">
+                             </div>
+                             <div class="flex-1 min-w-0">
+                                <p class="truncate text-sm font-bold text-[#0d121b] dark:text-white"
+                                   x-text="selected.responsable_name || 'Non assigné'"></p>
+                             </div>
+                            <a :href="'{{ url('modules') }}/' + selected.id + '/edit'"
+                               class="text-[#135bec] hover:text-[#0f4bc4] text-sm font-medium px-2">Changer</a>
+                         </div>
+                     </div>
 
-                    {{-- Active Toggle --}}
-                    <label
-                        class="flex items-center gap-3 p-3 rounded-lg border border-[#e7ebf3] dark:border-gray-700 hover:bg-[#f8f9fc] dark:hover:bg-gray-800 cursor-pointer transition-colors">
-                        <input type="checkbox" name="actif" checked
-                            class="size-4 rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]" />
-                        <div class="flex-1">
-                            <span class="block text-sm font-bold text-[#0d121b] dark:text-white">Module Actif</span>
-                            <span class="block text-xs text-[#4c669a]">Visible pour les étudiants et professeurs</span>
-                        </div>
-                    </label>
+                     {{-- Active Toggle --}}
+                     <label
+                         class="flex items-center gap-3 p-3 rounded-lg border border-[#e7ebf3] dark:border-gray-700 hover:bg-[#f8f9fc] dark:hover:bg-gray-800 cursor-pointer transition-colors">
+                        <input type="hidden" name="actif" value="0" />
+                        <input type="checkbox" name="actif" value="1" x-bind:checked="selected.actif"
+                             class="size-4 rounded border-gray-300 text-[#135bec] focus:ring-[#135bec]" />
+                         <div class="flex-1">
+                             <span class="block text-sm font-bold text-[#0d121b] dark:text-white">Module Actif</span>
+                             <span class="block text-xs text-[#4c669a]">Visible pour les étudiants et professeurs</span>
+                         </div>
+                     </label>
 
-                    {{-- Form Footer --}}
-                    <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#e7ebf3] dark:border-gray-800">
-                        <button type="button"
-                            class="px-4 py-2 text-sm font-bold text-[#4c669a] hover:text-[#0d121b] dark:hover:text-white transition-colors">
-                            Annuler
-                        </button>
-                        <x-button type="submit" variant="primary" size="md">
-                            Enregistrer
-                        </x-button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
+                     {{-- Form Footer --}}
+                     <div class="flex items-center justify-end gap-3 pt-4 border-t border-[#e7ebf3] dark:border-gray-800">
+                        <button type="button" @click="closePanel()"
+                             class="px-4 py-2 text-sm font-bold text-[#4c669a] hover:text-[#0d121b] dark:hover:text-white transition-colors">
+                             Annuler
+                         </button>
+                         <x-button type="submit" variant="primary" size="md">
+                             Enregistrer
+                         </x-button>
+                     </div>
+                 </form>
+             </div>
+         </div>
+     </div>
 @endsection
